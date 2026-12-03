@@ -1,0 +1,104 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if purchase %}تعديل {{ purchase.reference }}{% else %}فاتورة شراء جديدة{% endif %}{% endblock %}
+{% block page_title %}{% if purchase %}تعديل {{ purchase.reference }}{% else %}فاتورة شراء جديدة{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'purchases/css/purchases.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if purchase %}تعديل {{ purchase.reference }}{% else %}فاتورة شراء جديدة{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% if purchase %}{% url 'purchases:purchase_detail' purchase.pk %}{% else %}{% url 'purchases:purchase_list' %}{% endif %}">رجوع</a>
+</div>
+
+{% if not rate %}
+<div class="alert alert-warning"><span>لا يوجد سعر صرف مسجل. فواتير الجنيه لن تُعتمد قبل تسجيل سعر الصرف أو كتابتو في الفاتورة.</span></div>
+{% endif %}
+
+<form method="post" id="purchase-form" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.supplier.id_for_label }}">المورد</label>
+        {{ form.supplier }}{{ form.supplier.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.warehouse.id_for_label }}">المخزن المستلم</label>
+        {{ form.warehouse }}{{ form.warehouse.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.date.id_for_label }}">التاريخ</label>
+        {{ form.date }}{{ form.date.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.supplier_invoice_no.id_for_label }}">رقم فاتورة المورد</label>
+        {{ form.supplier_invoice_no }}{{ form.supplier_invoice_no.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.currency.id_for_label }}">عملة الفاتورة</label>
+        {{ form.currency }}{{ form.currency.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.exchange_rate.id_for_label }}">سعر الصرف (اختياري)</label>
+        {{ form.exchange_rate }}{{ form.exchange_rate.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.note.id_for_label }}">ملاحظة</label>
+        {{ form.note }}{{ form.note.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card items-card">
+    <div class="table-wrap">
+      <table class="table items-table">
+        <thead>
+          <tr>
+            <th>المنتج</th>
+            <th>الكمية</th>
+            <th>سعر الوحدة (<span id="cur-label">دولار</span>)</th>
+            <th>تكلفة الوحدة $</th>
+            <th>الإجمالي (<span class="cur-label2">دولار</span>)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="items-body">
+          {% for f in formset.forms %}
+            {% include "purchases/_purchase_item_row.html" with form=f %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="items-foot">
+      <button type="button" class="btn btn-ghost" id="add-row">+ إضافة منتج</button>
+      <div class="totals">
+        <div><span class="muted">الإجمالي (<span class="cur-label2">دولار</span>)</span><strong class="num" id="t-total">0.00</strong></div>
+        <div><span class="muted">سعر الصرف المستخدم</span><strong class="num" id="t-rate">-</strong></div>
+        <div class="grand"><span>الإجمالي بالدولار</span><strong class="num" id="t-usd">0.00</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="muted note-line">
+    عند <strong>الاعتماد</strong>: تدخل البضاعة المخزن، ويتثبت سعر الصرف وتكلفة الوحدة بالدولار، وآخر سعر شراء يصير <strong>تكلفة المنتج</strong>
+    (وبالتالي يتغير سعر بيعو لو مسعّر بهامش نسبي). الفاتورة المعتمدة ما بتتعدل.
+  </p>
+
+  <div class="form-actions">
+    <button type="submit" name="action" value="draft" class="btn btn-ghost">حفظ كمسودة</button>
+    <button type="submit" name="action" value="confirm" class="btn btn-primary">حفظ واعتماد</button>
+  </div>
+</form>
+
+<template id="row-template">{% include "purchases/_purchase_item_row.html" with form=formset.empty_form %}</template>
+{% endblock %}
+
+{% block scripts %}
+{{ data|json_script:"purchase-data" }}
+<script src="{% static 'purchases/js/purchase_form.js' %}"></script>
+{% endblock %}

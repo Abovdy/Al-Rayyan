@@ -1,0 +1,22 @@
+.rate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 800px) { .rate-grid { grid-template-columns: 1fr; } }
+
+.block-title { font-size: 1.05rem; margin-bottom: .9rem; }
+.rate-now {
+  font-size: 2.6rem; font-weight: 800; line-height: 1.2;
+  direction: ltr; text-align: start; color: var(--brand); margin: .2rem 0;
+}
+
+.change-preview { margin-top: .3rem; font-size: .9rem; min-height: 1.4em; color: var(--muted); }
+.change-preview.up, .num.up { color: var(--ok); font-weight: 700; }
+.change-preview.down, .num.down { color: var(--danger); font-weight: 700; }
+
+.check-inline { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.check { width: 18px; height: 18px; accent-color: var(--accent); }
+.note-line { margin: .8rem 0 0; font-size: .9rem; }
+.section-title { font-size: 1.1rem; margin: 1.6rem 0 .8rem; }

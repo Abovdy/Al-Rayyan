@@ -1,0 +1,26 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}التقارير{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'reports/css/reports.css' %}">{% endblock %}
+
+{% block content %}
+{% with current=request.resolver_match.url_name %}
+<nav class="rp-tabs">
+  <a class="{% if current == 'index' %}on{% endif %}" href="{% url 'reports:index' %}">كل التقارير</a>
+  <a class="{% if current == 'sales_profit' %}on{% endif %}" href="{% url 'reports:sales_profit' %}">المبيعات والأرباح</a>
+  <a class="{% if current == 'stock' %}on{% endif %}" href="{% url 'reports:stock' %}">أرصدة المخازن</a>
+  <a class="{% if current == 'expenses' %}on{% endif %}" href="{% url 'reports:expenses' %}">المنصرفات</a>
+  <a class="{% if current == 'loans' %}on{% endif %}" href="{% url 'reports:loans' %}">البضاعة المستلفة</a>
+</nav>
+{% endwith %}
+
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  {% if pdf_url %}
+  <a class="btn btn-primary" href="{{ pdf_url }}" target="_blank">طباعة / تصدير PDF</a>
+  {% endif %}
+</div>
+
+{% block report %}{% endblock %}
+{% endblock %}

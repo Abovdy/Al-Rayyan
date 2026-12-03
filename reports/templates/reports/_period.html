@@ -1,0 +1,15 @@
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="p-from">من تاريخ</label>
+      <input class="input" id="p-from" type="date" name="from" value="{{ d_from|date:'Y-m-d' }}">
+    </div>
+    <div class="field">
+      <label for="p-to">إلى تاريخ</label>
+      <input class="input" id="p-to" type="date" name="to" value="{{ d_to|date:'Y-m-d' }}">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">عرض التقرير</button>
+    </div>
+  </div>
+</form>

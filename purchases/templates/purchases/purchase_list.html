@@ -1,0 +1,131 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}فواتير الشراء{% endblock %}
+{% block page_title %}فواتير الشراء{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'purchases/css/purchases.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>فواتير الشراء</h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'purchases:supplier_list' %}">الموردين</a>
+    <a class="btn btn-primary" href="{% url 'purchases:purchase_new' %}">+ فاتورة شراء جديدة</a>
+  </div>
+</div>
+
+<section class="sum-cards">
+  <div class="card"><div class="card-body">
+    <div class="sum-label">عدد الفواتير المعتمدة</div>
+    <div class="sum-value">{{ sum_count }}</div>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <div class="sum-label">إجمالي المشتريات المعتمدة $</div>
+    <div class="sum-value">{{ sum_usd }}</div>
+  </div></div>
+</section>
+
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (المورد أو رقم الفاتورة)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}" placeholder="مثال: PU-3">
+    </div>
+    <div class="field">
+      <label for="f-supplier">المورد</label>
+      <select class="input" id="f-supplier" name="supplier">
+        <option value="">الكل</option>
+        {% for s in suppliers %}
+        <option value="{{ s.pk }}" {% if f_supplier == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-wh">المخزن</label>
+      <select class="input" id="f-wh" name="warehouse">
+        <option value="">الكل</option>
+        {% for w in warehouses %}
+        <option value="{{ w.pk }}" {% if f_warehouse == w.pk|stringformat:"s" %}selected{% endif %}>{{ w }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-status">الحالة</label>
+      <select class="input" id="f-status" name="status">
+        <option value="">الكل</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if value == f_status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-cur">العملة</label>
+      <select class="input" id="f-cur" name="currency">
+        <option value="">الكل</option>
+        {% for value, label in currencies %}
+        <option value="{{ value }}" {% if value == f_currency %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-from">من تاريخ</label>
+      <input class="input" id="f-from" type="date" name="from" value="{{ f_from }}">
+    </div>
+    <div class="field">
+      <label for="f-to">إلى تاريخ</label>
+      <input class="input" id="f-to" type="date" name="to" value="{{ f_to }}">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'purchases:purchase_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الرقم</th><th>التاريخ</th><th>المورد</th><th>المخزن</th>
+          <th>رقم فاتورة المورد</th><th>الإجمالي</th><th>بالدولار</th><th>الحالة</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a class="link" href="{% url 'purchases:purchase_detail' r.p.pk %}">{{ r.p.reference }}</a></td>
+          <td>{{ r.p.date|date:"Y-m-d" }}</td>
+          <td>{{ r.p.supplier.name }}</td>
+          <td>{{ r.p.warehouse }}</td>
+          <td>{{ r.p.supplier_invoice_no|default:"-" }}</td>
+          <td class="num">{{ r.total }} <span class="muted">{{ r.p.currency }}</span></td>
+          <td class="num">{{ r.usd }}</td>
+          <td>
+            <span class="badge {% if r.p.status == 'confirmed' %}badge-ok{% elif r.p.status == 'cancelled' %}badge-danger{% else %}badge-draft{% endif %}">
+              {{ r.p.get_status_display }}
+            </span>
+          </td>
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'purchases:purchase_detail' r.p.pk %}">عرض</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="empty">لا توجد فواتير شراء مطابقة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

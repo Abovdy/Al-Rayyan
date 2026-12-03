@@ -1,0 +1,129 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}المنصرفات{% endblock %}
+{% block page_title %}المنصرفات{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'finance/css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>المنصرفات</h1>
+  <a class="btn btn-primary" href="{% url 'finance:expense_new' %}">+ منصرف جديد</a>
+</div>
+
+<section class="grid grid-3 sum-cards">
+  <div class="card sum-card"><div class="card-body">
+    <div class="sum-label">عدد المنصرفات السارية</div>
+    <div class="sum-value">{{ sum_count }}</div>
+  </div></div>
+  <div class="card sum-card"><div class="card-body">
+    <div class="sum-label">الإجمالي $</div>
+    <div class="sum-value">{{ sum_usd }}</div>
+  </div></div>
+  <div class="card sum-card"><div class="card-body">
+    <div class="sum-label">الإجمالي بالجنيه</div>
+    <div class="sum-value">{{ sum_sdg }}</div>
+  </div></div>
+</section>
+
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (الوصف أو الرقم)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}" placeholder="مثال: نقل أو EX-5">
+    </div>
+    <div class="field">
+      <label for="f-category">التصنيف</label>
+      <select class="input" id="f-category" name="category">
+        <option value="">الكل</option>
+        {% for c in categories %}
+        <option value="{{ c.pk }}" {% if f_category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if is_manager %}
+    <div class="field">
+      <label for="f-branch">الفرع</label>
+      <select class="input" id="f-branch" name="branch">
+        <option value="">الكل</option>
+        {% for b in branches %}
+        <option value="{{ b.pk }}" {% if f_branch == b.pk|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="field">
+      <label for="f-status">الحالة</label>
+      <select class="input" id="f-status" name="status">
+        <option value="">الكل</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if value == f_status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-from">من تاريخ</label>
+      <input class="input" id="f-from" type="date" name="from" value="{{ f_from }}">
+    </div>
+    <div class="field">
+      <label for="f-to">إلى تاريخ</label>
+      <input class="input" id="f-to" type="date" name="to" value="{{ f_to }}">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'finance:expense_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الرقم</th><th>التاريخ</th><th>التصنيف</th>
+          {% if is_manager %}<th>الفرع</th>{% endif %}
+          <th>الوصف</th><th>المبلغ</th><th>بالدولار</th><th>بالجنيه</th><th>الحالة</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a class="link" href="{% url 'finance:expense_detail' r.e.pk %}">{{ r.e.reference }}</a></td>
+          <td>{{ r.e.date|date:"Y-m-d" }}</td>
+          <td>{{ r.e.category.name }}</td>
+          {% if is_manager %}<td>{{ r.e.branch.name }}</td>{% endif %}
+          <td>{{ r.e.description }}</td>
+          <td class="num">{{ r.amount }} <span class="muted">{{ r.e.currency }}</span></td>
+          <td class="num">{{ r.usd }}</td>
+          <td class="num">{{ r.sdg }}</td>
+          <td>
+            <span class="badge {% if r.e.status == 'active' %}badge-ok{% else %}badge-danger{% endif %}">
+              {{ r.e.get_status_display }}
+            </span>
+          </td>
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'finance:expense_detail' r.e.pk %}">عرض</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{% if is_manager %}10{% else %}9{% endif %}" class="empty">لا توجد منصرفات مطابقة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="muted sum-note">الإجماليات في الأعلى تشمل المنصرفات السارية فقط ضمن الفلترة الحالية (كل الصفحات).</p>
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

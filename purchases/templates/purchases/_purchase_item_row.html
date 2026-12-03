@@ -1,0 +1,15 @@
+<tr class="item-row">
+  <td>
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    {{ form.product }}{{ form.product.errors }}
+    <div class="cost-hint"></div>
+  </td>
+  <td>{{ form.quantity }}{{ form.quantity.errors }}</td>
+  <td>{{ form.unit_price }}{{ form.unit_price.errors }}</td>
+  <td class="num cost-usd">-</td>
+  <td class="num line-total">0.00</td>
+  <td>
+    <span class="del-flag">{{ form.DELETE }}</span>
+    <button type="button" class="btn btn-ghost btn-sm remove-row" aria-label="حذف البند">حذف</button>
+  </td>
+</tr>

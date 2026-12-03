@@ -1,0 +1,39 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if branch %}تعديل فرع{% else %}فرع جديد{% endif %}{% endblock %}
+{% block page_title %}{% if branch %}تعديل فرع{% else %}فرع جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/branches.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if branch %}تعديل الفرع: {{ branch.name }}{% else %}فرع جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% url 'core:branch_list' %}">رجوع</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.name.id_for_label }}">اسم الفرع</label>
+        {{ form.name }}{{ form.name.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.address.id_for_label }}">العنوان</label>
+        {{ form.address }}{{ form.address.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.phone.id_for_label }}">الهاتف</label>
+        {{ form.phone }}{{ form.phone.errors }}
+      </div>
+    </div>
+  </div>
+  <p class="muted note-line">عنوان وهاتف الفرع بيظهروا في ترويسة فواتيرو وعروض أسعارو.</p>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">حفظ</button>
+  </div>
+</form>
+{% endblock %}

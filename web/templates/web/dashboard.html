@@ -1,0 +1,64 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}الرئيسية{% endblock %}
+{% block page_title %}الرئيسية{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'web/css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <div class="hero-hello">مرحباً {{ user.get_full_name|default:user.get_username }}</div>
+    <div class="hero-scope">{{ scope }} · {{ today|date:"Y-m-d" }}</div>
+  </div>
+  <div class="hero-rate">
+    {% if rate %}
+      <span class="hero-label">سعر الدولار الحالي</span>
+      <span class="rate-value">{{ rate.rate|floatformat:"2u" }}</span>
+      <span class="hero-label">جنيه · ساري من {{ rate.effective_from|date:"Y-m-d H:i" }}</span>
+    {% else %}
+      <span class="hero-label">لا يوجد سعر صرف مسجل{% if not user.is_superuser %}، يجب على المدير تسجيله{% endif %}.</span>
+    {% endif %}
+    {% if user.is_superuser %}
+    <a class="hero-link" href="{% url 'core:exchange_rate' %}">{% if rate %}تعديل سعر الصرف{% else %}تسجيل سعر الصرف{% endif %}</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid grid-4">
+  <div class="card stat"><div class="card-body">
+    <div class="stat-label">فواتير اليوم</div>
+    <div class="stat-value">{{ invoices_count }}</div>
+  </div></div>
+  <div class="card stat"><div class="card-body">
+    <div class="stat-label">مبيعات اليوم $</div>
+    <div class="stat-value">{{ total_usd }}</div>
+  </div></div>
+  <div class="card stat"><div class="card-body">
+    <div class="stat-label">مبيعات اليوم بالجنيه</div>
+    <div class="stat-value">{{ total_sdg }}</div>
+  </div></div>
+  <div class="card stat"><div class="card-body">
+    <div class="stat-label">فواتير مسودة</div>
+    <div class="stat-value">{{ drafts }}</div>
+  </div></div>
+</section>
+
+{% if incoming %}
+<div class="notice alert alert-warning">
+  <span>عندك <strong>{{ incoming }}</strong> تحويل مخزني في الطريق ينتظر الاستلام.</span>
+  <a class="btn btn-ghost btn-sm" href="{% url 'inventory:transfer_list' %}?status=sent&amp;direction=in">عرض</a>
+</div>
+{% endif %}
+
+<h2 class="section-title">اختصارات</h2>
+<div class="quick">
+  <a class="btn btn-primary" href="{% url 'sales:invoice_new' %}">+ فاتورة بيع جديدة</a>
+  <a class="btn btn-ghost" href="{% url 'sales:quotation_new' %}">+ عرض سعر جديد</a>
+  <a class="btn btn-ghost" href="{% url 'finance:expense_new' %}">+ منصرف جديد</a>
+  <a class="btn btn-ghost" href="{% url 'inventory:transfer_new' %}">+ تحويل مخزني جديد</a>
+  <a class="btn btn-ghost" href="{% url 'sales:customer_new' %}">+ عميل جديد</a>
+  {% if user.is_superuser %}
+  <a class="btn btn-ghost" href="{% url 'purchases:purchase_new' %}">+ فاتورة شراء جديدة</a>
+  {% endif %}
+</div>
+{% endblock %}

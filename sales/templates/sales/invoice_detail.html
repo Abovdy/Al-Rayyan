@@ -1,0 +1,92 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{{ invoice.reference }}{% endblock %}
+{% block page_title %}{{ invoice.reference }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sales/css/sales.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    فاتورة بيع {{ invoice.reference }}
+    <span class="badge {% if invoice.status == 'confirmed' %}badge-ok{% elif invoice.status == 'cancelled' %}badge-danger{% else %}badge-draft{% endif %}">
+      {{ invoice.get_status_display }}
+    </span>
+  </h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'sales:invoice_list' %}">القائمة</a>
+    <a class="btn btn-ghost" href="{% url 'sales:invoice_pdf' invoice.pk %}" target="_blank">طباعة PDF</a>
+    {% if invoice.status == 'confirmed' %}
+    <a class="btn btn-ghost" href="{% url 'sales:return_new' invoice.pk %}">إنشاء مرتجع</a>
+    {% endif %}
+    {% if is_draft %}
+    <a class="btn btn-ghost" href="{% url 'sales:invoice_edit' invoice.pk %}">تعديل</a>
+    <form method="post" action="{% url 'sales:invoice_cancel' invoice.pk %}" onsubmit="return confirm('إلغاء هذه المسودة؟');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">إلغاء</button>
+    </form>
+    <form method="post" action="{% url 'sales:invoice_confirm' invoice.pk %}" onsubmit="return confirm('اعتماد الفاتورة؟ سيتم خصم البضاعة من المخزن وتثبيت الأسعار وسعر الصرف.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">اعتماد</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if is_draft %}
+<div class="alert alert-info"><span>مسودة: الأسعار وسعر الصرف مبدئية، وتتثبت عند الاعتماد.</span></div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body info-grid">
+    <div><span class="muted">العميل</span><strong>{% if invoice.customer %}{{ invoice.customer.name }}{% else %}عميل نقدي{% endif %}</strong></div>
+    <div><span class="muted">التاريخ</span><strong>{{ invoice.date|date:"Y-m-d" }}</strong></div>
+    <div><span class="muted">المخزن</span><strong>{{ invoice.warehouse.branch.name }} - {{ invoice.warehouse.name }}</strong></div>
+    <div><span class="muted">سعر الصرف</span><strong class="num">{{ rate }}</strong></div>
+    <div><span class="muted">أنشأها</span><strong>{{ invoice.created_by.get_full_name|default:invoice.created_by.get_username }}</strong></div>
+    {% if invoice.note %}<div><span class="muted">ملاحظة</span><strong>{{ invoice.note }}</strong></div>{% endif %}
+  </div>
+</div>
+
+<div class="card items-card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th>المنتج</th><th>الكمية</th>
+          <th>سعر الوحدة $</th><th>الإجمالي $</th>
+          <th>سعر الوحدة بالجنيه</th><th>الإجمالي بالجنيه</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.n }}</td>
+          <td>{{ r.name }} <span class="muted">({{ r.code }})</span></td>
+          <td class="num">{{ r.qty }}</td>
+          <td class="num">{{ r.unit_usd }}</td>
+          <td class="num">{{ r.line_usd }}</td>
+          <td class="num">{{ r.unit_sdg }}</td>
+          <td class="num">{{ r.line_sdg }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="items-foot">
+    <span></span>
+    <div class="totals">
+      <div><span class="muted">الإجمالي $</span><strong class="num">{{ total_usd }}</strong></div>
+      <div class="grand"><span>الإجمالي بالجنيه</span><strong class="num">{{ total_sdg }}</strong></div>
+    </div>
+  </div>
+</div>
+
+{% if show_profit %}
+<div class="card">
+  <div class="card-body info-grid">
+    <div><span class="muted">تكلفة البضاعة $</span><strong class="num">{{ cost_usd }}</strong></div>
+    <div><span class="muted">ربح الفاتورة $</span><strong class="num">{{ profit_usd }}</strong></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

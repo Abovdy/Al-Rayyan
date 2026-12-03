@@ -1,0 +1,91 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}منصرف جديد{% endblock %}
+{% block page_title %}منصرف جديد{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'finance/css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>منصرف جديد</h1>
+  <a class="btn btn-ghost" href="{% url 'finance:expense_list' %}">رجوع</a>
+</div>
+
+{% if not rate %}
+<div class="alert alert-error"><span>لا يوجد سعر صرف مسجل في النظام، ولا يمكن تسجيل منصرف قبل أن يسجله المدير.</span></div>
+{% endif %}
+
+{% if not has_categories %}
+<div class="alert alert-warning">
+  <span>لا توجد تصنيفات للمنصرفات.
+    {% if is_manager %}
+    <a class="link" href="{% url 'admin:finance_expensecategory_add' %}">أضف تصنيفاً من لوحة الإدارة</a>.
+    {% else %}
+    اطلب من المدير إضافة تصنيفات.
+    {% endif %}
+  </span>
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.category.id_for_label }}">التصنيف</label>
+        {{ form.category }}{{ form.category.errors }}
+      </div>
+
+      {% if is_manager %}
+      <div class="field">
+        <label for="{{ form.branch.id_for_label }}">الفرع</label>
+        {{ form.branch }}{{ form.branch.errors }}
+      </div>
+      {% else %}
+      <div class="field">
+        <label>الفرع</label>
+        <div class="static-value">{{ branch_name }}</div>
+      </div>
+      {% endif %}
+
+      <div class="field">
+        <label for="{{ form.date.id_for_label }}">التاريخ</label>
+        {{ form.date }}{{ form.date.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.description.id_for_label }}">الوصف</label>
+        {{ form.description }}{{ form.description.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.amount.id_for_label }}">المبلغ</label>
+        {{ form.amount }}{{ form.amount.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.currency.id_for_label }}">العملة</label>
+        {{ form.currency }}{{ form.currency.errors }}
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="expense-preview">
+        <span class="muted">يعادل بسعر الصرف الحالي:</span>
+        <span><strong class="num" id="p-usd">0.00</strong> $</span>
+        <span><strong class="num" id="p-sdg">0.00</strong> جنيه</span>
+        <span class="muted">(سعر الصرف: <span class="num">{% if rate %}{{ rate.rate|floatformat:"2u" }}{% else %}-{% endif %}</span>)</span>
+      </div>
+      <p class="muted note-line">سعر الصرف بيتثبت لحظة الحفظ، والمنصرف ما بيتعدل بعد التسجيل (التصحيح يتم بالإلغاء من المدير ثم إدخال منصرف جديد).</p>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" name="action" value="another" class="btn btn-ghost">حفظ وإضافة آخر</button>
+    <button type="submit" name="action" value="save" class="btn btn-primary">حفظ</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+{{ data|json_script:"expense-data" }}
+<script src="{% static 'finance/js/expense_form.js' %}"></script>
+{% endblock %}

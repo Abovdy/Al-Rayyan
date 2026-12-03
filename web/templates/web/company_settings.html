@@ -1,0 +1,116 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}إعدادات المنشأة{% endblock %}
+{% block page_title %}إعدادات المنشأة{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'web/css/settings.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>إعدادات المنشأة</h1>
+</div>
+
+<div class="settings-grid">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="card">
+      <div class="card-body">
+        <h2 class="block-title">بيانات المنشأة</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="{{ form.name.id_for_label }}">اسم المنشأة</label>
+            {{ form.name }}{{ form.name.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.commercial_register.id_for_label }}">رقم السجل التجاري</label>
+            {{ form.commercial_register }}{{ form.commercial_register.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.phone.id_for_label }}">رقم الهاتف</label>
+            {{ form.phone }}{{ form.phone.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.phone2.id_for_label }}">هاتف آخر</label>
+            {{ form.phone2 }}{{ form.phone2.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.email.id_for_label }}">البريد الإلكتروني</label>
+            {{ form.email }}{{ form.email.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.address.id_for_label }}">العنوان</label>
+            {{ form.address }}{{ form.address.errors }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h2 class="block-title">ملاحظة الفواتير</h2>
+        <div class="field">
+          <label for="{{ form.invoice_note.id_for_label }}">تظهر أسفل كل فاتورة وعرض سعر</label>
+          {{ form.invoice_note }}{{ form.invoice_note.errors }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">حفظ</button>
+    </div>
+  </form>
+
+  <aside>
+    <div class="card">
+      <div class="card-body">
+        <h2 class="block-title">معاينة ترويسة الفاتورة</h2>
+        <div class="doc-preview">
+          <div class="dp-name">{{ company.name }}</div>
+          <div class="dp-line">
+            {% if company.address %}{{ company.address }}{% endif %}
+            {% if company.phone %} · هاتف: {{ company.phone }}{% endif %}
+            {% if company.phone2 %} · {{ company.phone2 }}{% endif %}
+          </div>
+          {% if company.email or company.commercial_register %}
+          <div class="dp-line">
+            {% if company.email %}{{ company.email }}{% endif %}
+            {% if company.commercial_register %} · س.ت: {{ company.commercial_register }}{% endif %}
+          </div>
+          {% endif %}
+          {% if company.invoice_note %}<div class="dp-note">{{ company.invoice_note }}</div>{% endif %}
+        </div>
+        <p class="muted note-line">المعاينة تعكس آخر بيانات محفوظة. في الفاتورة بيظهر كمان اسم الفرع وعنوانو وهاتفو.</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<h2 class="section-title">الفروع والمخازن</h2>
+<div class="branch-grid">
+  {% for b in branches %}
+  <div class="card">
+    <div class="card-body">
+      <div class="branch-head">
+        <strong>{{ b.name }}</strong>
+        <span class="badge {% if b.is_active %}badge-ok{% else %}badge-draft{% endif %}">{% if b.is_active %}نشط{% else %}موقوف{% endif %}</span>
+      </div>
+      <div class="muted">{{ b.address|default:"بدون عنوان" }} · {{ b.phone|default:"بدون هاتف" }}</div>
+      <ul class="wh-list">
+        {% for w in b.warehouses.all %}
+        <li>{{ w.name }}{% if not w.is_active %} <span class="muted">(موقوف)</span>{% endif %}</li>
+        {% empty %}
+        <li class="muted">لا توجد مخازن</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card"><div class="card-body empty">لا توجد فروع.</div></div>
+  {% endfor %}
+</div>
+<p class="muted note-line">
+  لإضافة فرع أو مخزن أو تعديل عنوان الفرع وهاتفو:
+  <a class="link" href="{% url 'core:branch_list' %}">إدارة الفروع والمخازن</a>.
+</p>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}المنتجات{% endblock %}
+{% block page_title %}المنتجات{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'catalog/css/catalog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>المنتجات</h1>
+  {% if is_manager %}
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'catalog:category_list' %}">التصنيفات</a>
+    <a class="btn btn-primary" href="{% url 'catalog:product_new' %}">+ منتج جديد</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if not rate %}
+<div class="alert alert-warning"><span>لا يوجد سعر صرف مسجل، فلن تظهر أسعار الجنيه.</span></div>
+{% endif %}
+
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (الاسم أو الكود)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}">
+    </div>
+    <div class="field">
+      <label for="f-cat">التصنيف</label>
+      <select class="input" id="f-cat" name="category">
+        <option value="">الكل</option>
+        {% for c in categories %}
+        <option value="{{ c.pk }}" {% if f_category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if is_manager %}
+    <div class="field">
+      <label for="f-status">الحالة</label>
+      <select class="input" id="f-status" name="status">
+        <option value="active" {% if f_status == 'active' %}selected{% endif %}>النشطة</option>
+        <option value="inactive" {% if f_status == 'inactive' %}selected{% endif %}>الموقوفة</option>
+        <option value="all" {% if f_status == 'all' %}selected{% endif %}>الكل</option>
+      </select>
+    </div>
+    {% endif %}
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'catalog:product_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الكود</th><th>المنتج</th><th>التصنيف</th><th>الوحدة</th>
+          {% if is_manager %}<th>التكلفة $</th><th>التسعير</th>{% endif %}
+          <th>سعر البيع $</th><th>سعر البيع بالجنيه</th>
+          {% if is_manager %}<th>الحالة</th><th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr {% if not r.p.is_active %}class="is-off"{% endif %}>
+          <td>{{ r.p.code }}</td>
+          <td>{{ r.p.name }}</td>
+          <td>{% if r.p.category %}{{ r.p.category.name }}{% else %}<span class="muted">-</span>{% endif %}</td>
+          <td>{{ r.p.unit }}</td>
+          {% if is_manager %}
+          <td class="num">{{ r.cost }}</td>
+          <td>{{ r.mode }}</td>
+          {% endif %}
+          <td class="num">{{ r.price_usd }}</td>
+          <td class="num">{{ r.price_sdg }}</td>
+          {% if is_manager %}
+          <td>
+            <span class="badge {% if r.p.is_active %}badge-ok{% else %}badge-draft{% endif %}">
+              {% if r.p.is_active %}نشط{% else %}موقوف{% endif %}
+            </span>
+          </td>
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'catalog:product_edit' r.p.pk %}">تعديل</a>
+            <form method="post" action="{% url 'catalog:product_toggle' r.p.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-ghost btn-sm">{% if r.p.is_active %}إيقاف{% else %}تفعيل{% endif %}</button>
+            </form>
+            <form method="post" action="{% url 'catalog:product_delete' r.p.pk %}"
+                  onsubmit="return confirm('حذف المنتج «{{ r.p.name|escapejs }}» نهائياً؟');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost btn-sm btn-del"
+                      {% if r.used %}disabled title="مستخدم في عمليات، استخدم الإيقاف"{% endif %}>حذف</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="{% if is_manager %}10{% else %}6{% endif %}" class="empty">لا توجد منتجات مطابقة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if is_manager %}
+<p class="muted note-line">المنتج اللي اتستخدم في فواتير أو حركات مخزون ما بينحذف (زر الحذف بيكون معطّل). استخدم «إيقاف» وبيختفي من الفواتير الجديدة وبيفضل في السجلات القديمة.</p>
+{% endif %}
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

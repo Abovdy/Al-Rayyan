@@ -1,0 +1,104 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}المستخدمين{% endblock %}
+{% block page_title %}المستخدمين{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>المستخدمين</h1>
+  <a class="btn btn-primary" href="{% url 'accounts:user_new' %}">+ مستخدم جديد</a>
+</div>
+
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (اسم المستخدم أو الاسم)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}">
+    </div>
+    <div class="field">
+      <label for="f-role">الدور</label>
+      <select class="input" id="f-role" name="role">
+        <option value="">الكل</option>
+        <option value="manager" {% if f_role == 'manager' %}selected{% endif %}>مدير</option>
+        <option value="employee" {% if f_role == 'employee' %}selected{% endif %}>موظف</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-status">الحالة</label>
+      <select class="input" id="f-status" name="status">
+        <option value="">الكل</option>
+        <option value="active" {% if f_status == 'active' %}selected{% endif %}>النشطون</option>
+        <option value="inactive" {% if f_status == 'inactive' %}selected{% endif %}>الموقوفون</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'accounts:user_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>المستخدم</th><th>الاسم</th><th>الدور</th><th>الفرع والمخازن</th>
+          <th>آخر دخول</th><th>الحالة</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr {% if not r.u.is_active %}class="is-off"{% endif %}>
+          <td>
+            <strong>{{ r.u.username }}</strong>
+            {% if r.is_me %}<span class="badge badge-info">أنت</span>{% endif %}
+          </td>
+          <td>{{ r.u.get_full_name|default:"-" }}</td>
+          <td>
+            <span class="badge {% if r.u.is_superuser %}badge-info{% else %}badge-draft{% endif %}">
+              {% if r.u.is_superuser %}مدير{% else %}موظف{% endif %}
+            </span>
+          </td>
+          <td class="wrap-cell">{{ r.scope }}</td>
+          <td>{% if r.u.last_login %}{{ r.u.last_login|date:"Y-m-d H:i" }}{% else %}<span class="muted">لم يدخل بعد</span>{% endif %}</td>
+          <td>
+            <span class="badge {% if r.u.is_active %}badge-ok{% else %}badge-draft{% endif %}">
+              {% if r.u.is_active %}نشط{% else %}موقوف{% endif %}
+            </span>
+          </td>
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'accounts:user_edit' r.u.pk %}">تعديل</a>
+            {% if not r.is_me %}
+            <form method="post" action="{% url 'accounts:user_toggle' r.u.pk %}"
+                  onsubmit="return confirm('{% if r.u.is_active %}إيقاف{% else %}تفعيل{% endif %} هذا المستخدم؟');">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-ghost btn-sm">{% if r.u.is_active %}إيقاف{% else %}تفعيل{% endif %}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty">لا يوجد مستخدمون مطابقون.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="muted note-line">المستخدم الموقوف ما يقدر يدخل النظام، لكن فواتيره وسجلاتو بتفضل زي ما هي. ما في حذف للمستخدمين عشان ما تتكسر السجلات.</p>
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

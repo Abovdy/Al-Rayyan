@@ -1,0 +1,76 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}الفروع والمخازن{% endblock %}
+{% block page_title %}الفروع والمخازن{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/branches.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>الفروع والمخازن</h1>
+  <a class="btn btn-primary" href="{% url 'core:branch_new' %}">+ فرع جديد</a>
+</div>
+
+{% for row in data %}
+<div class="card branch-card {% if not row.b.is_active %}is-dim{% endif %}">
+  <div class="card-body">
+    <div class="branch-head">
+      <div>
+        <h2 class="branch-name">
+          {{ row.b.name }}
+          <span class="badge {% if row.b.is_active %}badge-ok{% else %}badge-draft{% endif %}">{% if row.b.is_active %}نشط{% else %}موقوف{% endif %}</span>
+        </h2>
+        <div class="muted">{{ row.b.address|default:"بدون عنوان" }} · {{ row.b.phone|default:"بدون هاتف" }}</div>
+      </div>
+      <div class="actions">
+        {% if row.b.is_active %}
+        <a class="btn btn-primary btn-sm" href="{% url 'core:warehouse_new' row.b.pk %}">+ مخزن</a>
+        {% endif %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'core:branch_edit' row.b.pk %}">تعديل الفرع</a>
+        <form method="post" action="{% url 'core:branch_toggle' row.b.pk %}"
+              onsubmit="return confirm('{% if row.b.is_active %}إيقاف{% else %}تفعيل{% endif %} هذا الفرع؟');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm">{% if row.b.is_active %}إيقاف{% else %}تفعيل{% endif %}</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>المخزن</th><th>الحالة</th><th>أصناف فيها رصيد</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for x in row.whs %}
+          <tr {% if not x.w.is_active %}class="is-off"{% endif %}>
+            <td>{{ x.w.name }}</td>
+            <td>
+              <span class="badge {% if x.w.is_active %}badge-ok{% else %}badge-draft{% endif %}">{% if x.w.is_active %}نشط{% else %}موقوف{% endif %}</span>
+            </td>
+            <td class="num">{{ x.items }}</td>
+            <td class="row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'inventory:stock_list' %}?warehouse={{ x.w.pk }}">الأرصدة</a>
+              <a class="btn btn-ghost btn-sm" href="{% url 'core:warehouse_edit' x.w.pk %}">تعديل</a>
+              <form method="post" action="{% url 'core:warehouse_toggle' x.w.pk %}"
+                    onsubmit="return confirm('{% if x.w.is_active %}إيقاف{% else %}تفعيل{% endif %} هذا المخزن؟');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm">{% if x.w.is_active %}إيقاف{% else %}تفعيل{% endif %}</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="empty">لا توجد مخازن في هذا الفرع بعد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="card"><div class="card-body empty">لا توجد فروع. أضف أول فرع.</div></div>
+{% endfor %}
+
+<p class="muted note-line">
+  ما في حذف للفروع والمخازن عشان فواتير وحركات قديمة مربوطة بيها. استخدم «إيقاف» وبتختفي من الاختيارات الجديدة وتفضل في السجلات.
+  المخزن ما بيتوقف لو فيهو رصيد أو في تحويلات في الطريق.
+</p>
+{% endblock %}

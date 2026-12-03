@@ -1,0 +1,16 @@
+<tr class="item-row">
+  <td>
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    {{ form.product }}{{ form.product.errors }}
+    <div class="stock-hint"></div>
+  </td>
+  <td>{{ form.quantity }}{{ form.quantity.errors }}</td>
+  {% if is_manager %}<td>{{ form.unit_price_usd }}{{ form.unit_price_usd.errors }}</td>{% endif %}
+  <td class="num unit-usd">-</td>
+  <td class="num unit-sdg">-</td>
+  <td class="num line-usd">0.00</td>
+  <td>
+    <span class="del-flag">{{ form.DELETE }}</span>
+    <button type="button" class="btn btn-ghost btn-sm remove-row" aria-label="حذف البند">حذف</button>
+  </td>
+</tr>

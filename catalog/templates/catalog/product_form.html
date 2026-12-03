@@ -1,0 +1,124 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if product %}تعديل منتج{% else %}منتج جديد{% endif %}{% endblock %}
+{% block page_title %}{% if product %}تعديل منتج{% else %}منتج جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'catalog/css/catalog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if product %}تعديل المنتج: {{ product.name }}{% else %}منتج جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% url 'catalog:product_list' %}">رجوع</a>
+</div>
+
+{% if not rate %}
+<div class="alert alert-warning"><span>لا يوجد سعر صرف مسجل، فلن يظهر سعر الجنيه في المعاينة.</span></div>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      <h2 class="block-title">بيانات المنتج</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.code.id_for_label }}">الكود</label>
+          {{ form.code }}{{ form.code.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.name.id_for_label }}">اسم المنتج</label>
+          {{ form.name }}{{ form.name.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.category.id_for_label }}">التصنيف</label>
+          {{ form.category }}{{ form.category.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.unit.id_for_label }}">الوحدة</label>
+          {{ form.unit }}{{ form.unit.errors }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h2 class="block-title">التكلفة والتسعير</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.cost_usd.id_for_label }}">التكلفة بالدولار</label>
+          {{ form.cost_usd }}{{ form.cost_usd.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.pricing_mode.id_for_label }}">طريقة التسعير</label>
+          {{ form.pricing_mode }}{{ form.pricing_mode.errors }}
+        </div>
+        <div class="field" id="wrap-margin">
+          <label for="{{ form.margin_percent.id_for_label }}">هامش الربح %</label>
+          {{ form.margin_percent }}{{ form.margin_percent.errors }}
+        </div>
+        <div class="field" id="wrap-fixed">
+          <label for="{{ form.fixed_price_usd.id_for_label }}">السعر الثابت بالدولار</label>
+          {{ form.fixed_price_usd }}{{ form.fixed_price_usd.errors }}
+        </div>
+      </div>
+
+      <div class="price-preview">
+        <span class="muted">سعر البيع المحسوب:</span>
+        <span><strong class="num" id="p-usd">0.00</strong> $</span>
+        <span><strong class="num" id="p-sdg">0.00</strong> جنيه</span>
+        <span class="muted">الربح للوحدة: <strong class="num" id="p-profit">0.00</strong> $</span>
+      </div>
+      <p class="muted note-line">
+        سعر الجنيه يتحسب تلقائياً من سعر الصرف الحالي ({% if rate %}{{ rate.rate|floatformat:"2u" }}{% else %}-{% endif %})، فأي تعديل في سعر الصرف يغيّر أسعار البيع الجديدة.
+        الفواتير المعتمدة ما بتتأثر.
+        {% if product %}تعديل التكلفة أو الهامش بيغيّر سعر البيع للفواتير الجديدة فقط.{% endif %}
+      </p>
+    </div>
+  </div>
+
+  {% if form.opening_warehouse %}
+  <div class="card">
+    <div class="card-body">
+      <h2 class="block-title">رصيد افتتاحي (اختياري)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.opening_warehouse.id_for_label }}">المخزن</label>
+          {{ form.opening_warehouse }}{{ form.opening_warehouse.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.opening_qty.id_for_label }}">الكمية</label>
+          {{ form.opening_qty }}{{ form.opening_qty.errors }}
+        </div>
+      </div>
+      <p class="muted note-line">لو عندك بضاعة موجودة فعلاً من المنتج دا، سجّل كميتها هنا وبتتسجل حركة رصيد افتتاحي في المخزن.</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.notes.id_for_label }}">ملاحظات</label>
+        {{ form.notes }}{{ form.notes.errors }}
+      </div>
+      <div class="field">
+        <label class="check-inline">{{ form.is_active }} منتج نشط (يظهر في الفواتير)</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    {% if not product %}
+    <button type="submit" name="action" value="another" class="btn btn-ghost">حفظ وإضافة آخر</button>
+    {% endif %}
+    <button type="submit" name="action" value="save" class="btn btn-primary">حفظ</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+{{ data|json_script:"product-data" }}
+<script src="{% static 'catalog/js/product_form.js' %}"></script>
+{% endblock %}

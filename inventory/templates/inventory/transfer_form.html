@@ -1,0 +1,77 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if transfer %}تعديل {{ transfer.reference }}{% else %}تحويل جديد{% endif %}{% endblock %}
+{% block page_title %}{% if transfer %}تعديل {{ transfer.reference }}{% else %}تحويل جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'inventory/css/inventory.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if transfer %}تعديل {{ transfer.reference }}{% else %}تحويل مخزني جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% if transfer %}{% url 'inventory:transfer_detail' transfer.pk %}{% else %}{% url 'inventory:transfer_list' %}{% endif %}">رجوع</a>
+</div>
+
+<form method="post" id="transfer-form" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.from_warehouse.id_for_label }}">من مخزن (المرسِل)</label>
+        {{ form.from_warehouse }}{{ form.from_warehouse.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.to_warehouse.id_for_label }}">إلى مخزن (المستلِم)</label>
+        {{ form.to_warehouse }}{{ form.to_warehouse.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.note.id_for_label }}">ملاحظة</label>
+        {{ form.note }}{{ form.note.errors }}
+      </div>
+      <div class="field">
+        <label class="check-inline">{{ form.is_loan }} استلاف (يجب إرجاعه)</label>
+        {{ form.is_loan.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card items-card">
+    <div class="table-wrap">
+      <table class="table items-table">
+        <thead>
+          <tr><th>المنتج</th><th>الكمية</th><th></th></tr>
+        </thead>
+        <tbody id="items-body">
+          {% for f in formset.forms %}
+            {% include "inventory/_transfer_item_row.html" with form=f %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="items-foot">
+      <button type="button" class="btn btn-ghost" id="add-row">+ إضافة منتج</button>
+      <div class="totals">
+        <div><span class="muted">عدد الأصناف</span><strong class="num" id="t-items">0</strong></div>
+        <div class="grand"><span>إجمالي الكمية</span><strong class="num" id="t-qty">0.00</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="muted note-line">الكمية بتخرج من مخزنك عند <strong>الإرسال</strong>، وبتدخل المخزن المستلِم عندما يؤكد <strong>الاستلام</strong>.</p>
+
+  <div class="form-actions">
+    <button type="submit" name="action" value="draft" class="btn btn-ghost">حفظ كمسودة</button>
+    <button type="submit" name="action" value="send" class="btn btn-primary">حفظ وإرسال</button>
+  </div>
+</form>
+
+<template id="row-template">{% include "inventory/_transfer_item_row.html" with form=formset.empty_form %}</template>
+{% endblock %}
+
+{% block scripts %}
+{{ data|json_script:"transfer-data" }}
+<script src="{% static 'inventory/js/transfer_form.js' %}"></script>
+{% endblock %}

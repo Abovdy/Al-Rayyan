@@ -1,0 +1,92 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}العملاء{% endblock %}
+{% block page_title %}العملاء{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sales/css/sales.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>العملاء</h1>
+  <a class="btn btn-primary" href="{% url 'sales:customer_new' %}">+ عميل جديد</a>
+</div>
+
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (الاسم أو الهاتف)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}">
+    </div>
+    {% if is_manager %}
+    <div class="field">
+      <label for="f-status">الحالة</label>
+      <select class="input" id="f-status" name="status">
+        <option value="active" {% if f_status == 'active' %}selected{% endif %}>النشطون</option>
+        <option value="inactive" {% if f_status == 'inactive' %}selected{% endif %}>الموقوفون</option>
+        <option value="all" {% if f_status == 'all' %}selected{% endif %}>الكل</option>
+      </select>
+    </div>
+    {% endif %}
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'sales:customer_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الاسم</th><th>الهاتف</th><th>العنوان</th>
+          {% if is_manager %}<th>الفواتير المعتمدة</th><th>إجمالي المشتريات $</th><th>الحالة</th>{% endif %}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr {% if not r.c.is_active %}class="is-off"{% endif %}>
+          <td>{{ r.c.name }}</td>
+          <td>{{ r.c.phone|default:"-" }}</td>
+          <td>{{ r.c.address|default:"-" }}</td>
+          {% if is_manager %}
+          <td class="num">{{ r.count }}</td>
+          <td class="num">{{ r.total }}</td>
+          <td>
+            <span class="badge {% if r.c.is_active %}badge-ok{% else %}badge-draft{% endif %}">
+              {% if r.c.is_active %}نشط{% else %}موقوف{% endif %}
+            </span>
+          </td>
+          {% endif %}
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'sales:invoice_list' %}?q={{ r.c.name|urlencode }}">فواتيره</a>
+            <a class="btn btn-ghost btn-sm" href="{% url 'sales:customer_edit' r.c.pk %}">تعديل</a>
+            {% if is_manager %}
+            <form method="post" action="{% url 'sales:customer_toggle' r.c.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-ghost btn-sm">{% if r.c.is_active %}إيقاف{% else %}تفعيل{% endif %}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{% if is_manager %}7{% else %}4{% endif %}" class="empty">لا يوجد عملاء مطابقون.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

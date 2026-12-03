@@ -1,0 +1,24 @@
+.rp-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.2rem; }
+.rp-tabs a {
+  padding: .4rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  font-weight: 600; font-size: .9rem;
+}
+.rp-tabs a:hover { background: var(--surface-2); }
+.rp-tabs a.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+.rp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.rp-cards .card + .card { margin-top: 0; }
+.rp-card { display: block; padding: 1.2rem 1.3rem; }
+.rp-card:hover { border-color: var(--accent); }
+.rp-card strong { display: block; font-size: 1.05rem; margin-bottom: .35rem; }
+
+.rp-title { font-size: 1.05rem; margin: 1.5rem 0 .6rem; }
+.rp-note { color: var(--muted); font-size: .9rem; margin-top: 1rem; }
+.rp-grand { font-size: 1.1rem; font-weight: 700; margin-top: 1rem; }
+
+.total-row td { font-weight: 700; background: var(--surface-2); }
+.neg { color: var(--danger); font-weight: 700; }
+.wrap-cell { white-space: normal; min-width: 240px; }

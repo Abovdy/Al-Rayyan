@@ -1,0 +1,107 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{{ t.reference }}{% endblock %}
+{% block page_title %}{{ t.reference }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'inventory/css/inventory.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    تحويل {{ t.reference }}
+    <span class="badge {% if t.status == 'received' %}badge-ok{% elif t.status == 'sent' %}badge-warn{% elif t.status == 'cancelled' %}badge-danger{% else %}badge-draft{% endif %}">
+      {{ t.get_status_display }}
+    </span>
+    {% if t.is_loan %}<span class="badge badge-info">استلاف{% if t.loan_returned %} (مُرجع){% endif %}</span>{% endif %}
+  </h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'inventory:transfer_list' %}">القائمة</a>
+
+    {% if can_edit %}
+    <a class="btn btn-ghost" href="{% url 'inventory:transfer_edit' t.pk %}">تعديل</a>
+    <form method="post" action="{% url 'inventory:transfer_cancel' t.pk %}" onsubmit="return confirm('إلغاء هذه المسودة؟');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">إلغاء</button>
+    </form>
+    <form method="post" action="{% url 'inventory:transfer_send' t.pk %}" onsubmit="return confirm('إرسال التحويل؟ ستخرج البضاعة من مخزنك وتصير في الطريق.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">إرسال</button>
+    </form>
+    {% endif %}
+
+    {% if can_cancel_sent %}
+    <form method="post" action="{% url 'inventory:transfer_cancel' t.pk %}" onsubmit="return confirm('إلغاء التحويل؟ ستعود البضاعة إلى مخزنك.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">إلغاء التحويل</button>
+    </form>
+    {% endif %}
+
+    {% if can_receive %}
+    <form method="post" action="{% url 'inventory:transfer_receive' t.pk %}" onsubmit="return confirm('تأكيد استلام البضاعة؟ ستضاف لرصيد مخزنك.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">تأكيد الاستلام</button>
+    </form>
+    {% endif %}
+
+    {% if return_url %}
+    <a class="btn btn-ghost" href="{% url 'inventory:transfer_new' %}{{ return_url }}">إنشاء تحويل إرجاع</a>
+    {% endif %}
+
+    {% if can_mark_returned %}
+    <form method="post" action="{% url 'inventory:transfer_loan_returned' t.pk %}" onsubmit="return confirm('تسجيل أن البضاعة المستلفة رجعت؟');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost">تم إرجاع الاستلاف</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if t.status == 'draft' %}
+<div class="alert alert-info"><span>مسودة: لم تخرج البضاعة من المخزن بعد، وتخرج عند الإرسال.</span></div>
+{% if any_short %}
+<div class="alert alert-warning"><span>رصيد بعض المنتجات في المخزن المرسِل لا يكفي، ولن ينجح الإرسال قبل معالجتو.</span></div>
+{% endif %}
+{% elif t.status == 'sent' %}
+<div class="alert alert-warning"><span>البضاعة في الطريق: خرجت من المخزن المرسِل ولم تدخل المخزن المستلِم بعد.</span></div>
+{% elif t.status == 'received' %}
+<div class="alert alert-success"><span>تم الاستلام، والبضاعة دخلت رصيد المخزن المستلِم.</span></div>
+{% elif t.status == 'cancelled' %}
+<div class="alert alert-error"><span>هذا التحويل ملغي.</span></div>
+{% endif %}
+{% if loan_open %}
+<div class="alert alert-info"><span>هذه بضاعة مستلفة ولم يتم تسجيل إرجاعها بعد.</span></div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body info-grid">
+    <div><span class="muted">من (المرسِل)</span><strong>{{ t.from_warehouse }}</strong></div>
+    <div><span class="muted">إلى (المستلِم)</span><strong>{{ t.to_warehouse }}</strong></div>
+    <div><span class="muted">أنشأه</span><strong>{{ t.created_by.get_full_name|default:t.created_by.get_username }} · {{ t.created_at|date:"Y-m-d H:i" }}</strong></div>
+    {% if t.sent_at %}<div><span class="muted">أرسله</span><strong>{{ t.sent_by.get_full_name|default:t.sent_by.get_username }} · {{ t.sent_at|date:"Y-m-d H:i" }}</strong></div>{% endif %}
+    {% if t.received_at %}<div><span class="muted">استلمه</span><strong>{{ t.received_by.get_full_name|default:t.received_by.get_username }} · {{ t.received_at|date:"Y-m-d H:i" }}</strong></div>{% endif %}
+    {% if t.note %}<div><span class="muted">ملاحظة</span><strong>{{ t.note }}</strong></div>{% endif %}
+  </div>
+</div>
+
+<div class="card items-card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th>المنتج</th><th>الكمية</th>
+          {% if is_draft %}<th>المتاح في المخزن المرسِل</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.n }}</td>
+          <td>{{ r.name }} <span class="muted">({{ r.code }})</span></td>
+          <td class="num">{{ r.qty }} <span class="muted">{{ r.unit }}</span></td>
+          {% if is_draft %}<td class="num {% if r.short %}neg{% endif %}">{{ r.available }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

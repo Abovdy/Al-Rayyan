@@ -1,0 +1,94 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if quotation %}تعديل {{ quotation.reference }}{% else %}عرض سعر جديد{% endif %}{% endblock %}
+{% block page_title %}{% if quotation %}تعديل {{ quotation.reference }}{% else %}عرض سعر جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sales/css/sales.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if quotation %}تعديل {{ quotation.reference }}{% else %}عرض سعر جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% if quotation %}{% url 'sales:quotation_detail' quotation.pk %}{% else %}{% url 'sales:quotation_list' %}{% endif %}">رجوع</a>
+</div>
+
+{% if not rate %}
+<div class="alert alert-warning"><span>لا يوجد سعر صرف مسجل. لن تظهر أسعار الجنيه ولن يمكن إصدار العرض قبل تسجيله.</span></div>
+{% endif %}
+
+<form method="post" id="invoice-form" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.customer.id_for_label }}">العميل</label>
+        {{ form.customer }}{{ form.customer.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.warehouse.id_for_label }}">المخزن</label>
+        {{ form.warehouse }}{{ form.warehouse.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.date.id_for_label }}">التاريخ</label>
+        {{ form.date }}{{ form.date.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.valid_until.id_for_label }}">صالح لحدي</label>
+        {{ form.valid_until }}{{ form.valid_until.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.note.id_for_label }}">ملاحظة</label>
+        {{ form.note }}{{ form.note.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card items-card">
+    <div class="table-wrap">
+      <table class="table items-table">
+        <thead>
+          <tr>
+            <th>المنتج</th>
+            <th>الكمية</th>
+            {% if is_manager %}<th>سعر مخصص $</th>{% endif %}
+            <th>سعر الوحدة $</th>
+            <th>سعر الوحدة بالجنيه</th>
+            <th>الإجمالي $</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="items-body">
+          {% for f in formset.forms %}
+            {% include "sales/_invoice_item_row.html" with form=f %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="items-foot">
+      <button type="button" class="btn btn-ghost" id="add-row">+ إضافة منتج</button>
+      <div class="totals">
+        <div><span class="muted">سعر الصرف</span><strong class="num" id="t-rate">{% if rate %}{{ rate.rate|floatformat:"2u" }}{% else %}-{% endif %}</strong></div>
+        <div><span class="muted">الإجمالي $</span><strong class="num" id="t-usd">0.00</strong></div>
+        <div class="grand"><span>الإجمالي بالجنيه</span><strong class="num" id="t-sdg">0.00</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="muted note-line">عرض السعر لا يخصم من المخزون. الأسعار وسعر الصرف تتثبت عند الإصدار.</p>
+
+  <div class="form-actions">
+    <button type="submit" name="action" value="draft" class="btn btn-ghost">حفظ كمسودة</button>
+    <button type="submit" name="action" value="issue" class="btn btn-primary">حفظ وإصدار</button>
+  </div>
+</form>
+
+<template id="row-template">{% include "sales/_invoice_item_row.html" with form=formset.empty_form %}</template>
+{% endblock %}
+
+{% block scripts %}
+{{ data|json_script:"invoice-data" }}
+<script src="{% static 'sales/js/invoice_form.js' %}"></script>
+{% endblock %}

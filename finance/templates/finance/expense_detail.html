@@ -1,0 +1,45 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{{ e.reference }}{% endblock %}
+{% block page_title %}{{ e.reference }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'finance/css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    منصرف {{ e.reference }}
+    <span class="badge {% if e.status == 'active' %}badge-ok{% else %}badge-danger{% endif %}">
+      {{ e.get_status_display }}
+    </span>
+  </h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'finance:expense_list' %}">القائمة</a>
+    <a class="btn btn-ghost" href="{% url 'finance:expense_new' %}">+ منصرف جديد</a>
+    {% if can_cancel %}
+    <form method="post" action="{% url 'finance:expense_cancel' e.pk %}" onsubmit="return confirm('إلغاء هذا المنصرف؟ سيبقى في السجل بحالة ملغي ولن يدخل في الإجماليات.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">إلغاء المنصرف</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if e.status == 'cancelled' %}
+<div class="alert alert-error"><span>هذا المنصرف ملغي ولا يدخل في الإجماليات والتقارير.</span></div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body info-grid">
+    <div><span class="muted">التصنيف</span><strong>{{ e.category.name }}</strong></div>
+    <div><span class="muted">الفرع</span><strong>{{ e.branch.name }}</strong></div>
+    <div><span class="muted">التاريخ</span><strong>{{ e.date|date:"Y-m-d" }}</strong></div>
+    <div><span class="muted">الوصف</span><strong>{{ e.description }}</strong></div>
+    <div><span class="muted">المبلغ</span><strong class="num">{{ amount }} {{ e.currency }}</strong></div>
+    <div><span class="muted">بالدولار</span><strong class="num">{{ usd }}</strong></div>
+    <div><span class="muted">بالجنيه</span><strong class="num">{{ sdg }}</strong></div>
+    <div><span class="muted">سعر الصرف المثبت</span><strong class="num">{{ rate }}</strong></div>
+    <div><span class="muted">سجّله</span><strong>{{ e.created_by.get_full_name|default:e.created_by.get_username }}</strong></div>
+    <div><span class="muted">وقت التسجيل</span><strong>{{ e.created_at|date:"Y-m-d H:i" }}</strong></div>
+  </div>
+</div>
+{% endblock %}

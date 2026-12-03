@@ -1,0 +1,107 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}أرصدة المخازن{% endblock %}
+{% block page_title %}أرصدة المخازن{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'inventory/css/inventory.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>أرصدة المخازن</h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'inventory:movement_list' %}">سجل الحركات</a>
+    <a class="btn btn-primary" href="{% url 'inventory:transfer_new' %}">+ تحويل جديد</a>
+  </div>
+</div>
+
+<section class="inv-cards">
+  <div class="card"><div class="card-body">
+    <div class="sum-label">عدد الأصناف</div>
+    <div class="sum-value">{{ items_count }}</div>
+  </div></div>
+  {% if is_manager %}
+  <div class="card"><div class="card-body">
+    <div class="sum-label">قيمة المخزون بالتكلفة $</div>
+    <div class="sum-value">{{ total_value }}</div>
+  </div></div>
+  {% endif %}
+</section>
+
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (اسم المنتج أو الكود)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}">
+    </div>
+    <div class="field">
+      <label for="f-wh">المخزن</label>
+      <select class="input" id="f-wh" name="warehouse">
+        <option value="">كل المخازن</option>
+        {% for w in warehouses %}
+        <option value="{{ w.pk }}" {% if f_wid == w.pk|stringformat:"s" %}selected{% endif %}>{{ w }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-cat">التصنيف</label>
+      <select class="input" id="f-cat" name="category">
+        <option value="">الكل</option>
+        {% for c in categories %}
+        <option value="{{ c.pk }}" {% if f_category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label class="check-inline"><input type="checkbox" name="zero" value="1" {% if f_zero %}checked{% endif %}> إظهار الأرصدة الصفرية</label>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'inventory:stock_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>المخزن</th><th>الكود</th><th>المنتج</th><th>الرصيد</th>
+          {% if is_manager %}<th>التكلفة $</th><th>القيمة $</th>{% endif %}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.wh }}</td>
+          <td>{{ r.code }}</td>
+          <td>{{ r.name }}</td>
+          <td class="num {% if r.negative %}neg{% endif %}">{{ r.qty }} <span class="muted">{{ r.unit }}</span></td>
+          {% if is_manager %}
+          <td class="num">{{ r.cost }}</td>
+          <td class="num">{{ r.value }}</td>
+          {% endif %}
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'inventory:movement_list' %}?warehouse={{ r.wid }}&amp;product={{ r.pid }}">الحركات</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{% if is_manager %}7{% else %}5{% endif %}" class="empty">لا توجد أرصدة مطابقة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

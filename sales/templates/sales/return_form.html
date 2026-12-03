@@ -1,0 +1,96 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if sales_return %}تعديل {{ sales_return.reference }}{% else %}مرتجع جديد{% endif %}{% endblock %}
+{% block page_title %}{% if sales_return %}تعديل {{ sales_return.reference }}{% else %}مرتجع جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sales/css/sales.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if sales_return %}تعديل {{ sales_return.reference }}{% else %}مرتجع من الفاتورة {{ invoice.reference }}{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% if sales_return %}{% url 'sales:return_detail' sales_return.pk %}{% else %}{% url 'sales:return_pick' %}{% endif %}">رجوع</a>
+</div>
+
+<form method="post" id="return-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body info-grid">
+      <div><span class="muted">الفاتورة الأصلية</span><strong><a class="link" href="{% url 'sales:invoice_detail' invoice.pk %}">{{ invoice.reference }}</a></strong></div>
+      <div><span class="muted">العميل</span><strong>{% if invoice.customer %}{{ invoice.customer.name }}{% else %}عميل نقدي{% endif %}</strong></div>
+      <div><span class="muted">المخزن</span><strong>{{ invoice.warehouse.name }}</strong></div>
+      <div><span class="muted">سعر صرف الفاتورة</span><strong class="num">{{ rate }}</strong></div>
+    </div>
+    <div class="card-body form-grid return-fields">
+      <div class="field">
+        <label for="{{ form.date.id_for_label }}">التاريخ</label>
+        {{ form.date }}{{ form.date.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.note.id_for_label }}">سبب الإرجاع</label>
+        {{ form.note }}{{ form.note.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card items-card">
+    <div class="table-wrap">
+      <table class="table return-table">
+        <thead>
+          <tr>
+            <th>المنتج</th>
+            <th>المباع</th>
+            <th>المرتجع سابقاً</th>
+            <th>المتاح للإرجاع</th>
+            <th>الكمية المرتجعة</th>
+            <th>سعر الوحدة $</th>
+            <th>القيمة $</th>
+            <th>القيمة بالجنيه</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr class="return-row" data-price="{{ r.price }}" data-remaining="{{ r.remaining_raw }}">
+            <td>{{ r.name }} <span class="muted">({{ r.code }})</span></td>
+            <td class="num">{{ r.sold }}</td>
+            <td class="num">{{ r.returned }}</td>
+            <td class="num">{{ r.remaining }}</td>
+            <td>
+              {% if r.can %}
+              <div class="qty-cell">
+                {{ r.field }}
+                <button type="button" class="btn btn-ghost btn-sm fill-btn">الكل</button>
+              </div>
+              {{ r.field.errors }}
+              {% else %}
+              <span class="muted">مُرجع بالكامل</span>
+              {% endif %}
+            </td>
+            <td class="num">{{ r.unit_usd }}</td>
+            <td class="num line-usd">0.00</td>
+            <td class="num line-sdg">0.00</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="items-foot">
+      <span class="muted">القيمة تُحسب بأسعار الفاتورة الأصلية وسعر صرفها.</span>
+      <div class="totals">
+        <div><span class="muted">قيمة المرتجع $</span><strong class="num" id="t-usd">0.00</strong></div>
+        <div class="grand"><span>قيمة المرتجع بالجنيه</span><strong class="num" id="t-sdg">0.00</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" name="action" value="draft" class="btn btn-ghost">حفظ كمسودة</button>
+    <button type="submit" name="action" value="confirm" class="btn btn-primary">حفظ واعتماد</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+{{ data|json_script:"return-data" }}
+<script src="{% static 'sales/js/return_form.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,31 @@
+.block-title { font-size: 1.05rem; margin-bottom: .9rem; }
+.note-line { margin: .8rem 0 0; font-size: .9rem; }
+.section-title { font-size: 1.1rem; margin: 1.6rem 0 .8rem; }
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
+
+.doc-preview {
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  text-align: center;
+}
+.dp-name { font-size: 1.3rem; font-weight: 800; }
+.dp-line { color: var(--muted); font-size: .9rem; margin-top: .2rem; }
+.dp-note { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid var(--line); font-size: .85rem; }
+
+.branch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.branch-grid .card + .card { margin-top: 0; }
+.branch-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.wh-list { margin: .6rem 0 0; padding-inline-start: 1.2rem; }

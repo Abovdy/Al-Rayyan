@@ -1,0 +1,98 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if user_obj %}تعديل مستخدم{% else %}مستخدم جديد{% endif %}{% endblock %}
+{% block page_title %}{% if user_obj %}تعديل مستخدم{% else %}مستخدم جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if user_obj %}تعديل المستخدم: {{ user_obj.username }}{% else %}مستخدم جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% url 'accounts:user_list' %}">رجوع</a>
+</div>
+
+<form method="post" novalidate autocomplete="off">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      <h2 class="block-title">بيانات الحساب</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">اسم المستخدم (للدخول)</label>
+          {{ form.username }}{{ form.username.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.full_name.id_for_label }}">الاسم الكامل</label>
+          {{ form.full_name }}{{ form.full_name.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.phone.id_for_label }}">الهاتف</label>
+          {{ form.phone }}{{ form.phone.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.role.id_for_label }}">الدور</label>
+          {{ form.role }}{{ form.role.errors }}
+          {% if is_me %}<div class="muted small">ما تقدر تغيّر دور حسابك أو توقفو.</div>{% endif %}
+        </div>
+        <div class="field">
+          <label class="check-inline">{{ form.is_active }} حساب نشط (يقدر يدخل النظام)</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="scope-block">
+    <div class="card-body">
+      <h2 class="block-title">الفرع والمخازن</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.branch.id_for_label }}">الفرع</label>
+          {{ form.branch }}{{ form.branch.errors }}
+        </div>
+        <div class="field">
+          <label>المخازن المسموحة</label>
+          <div class="wh-box" id="wh-box">
+            {% for w in form.warehouses %}
+            <label class="wh-item" data-branch="{{ w.data.value.instance.branch_id }}">
+              <input type="checkbox" name="warehouses" value="{{ w.data.value }}" {% if w.data.selected %}checked{% endif %}>
+              <span>{{ w.choice_label }}</span>
+            </label>
+            {% empty %}
+            <span class="muted">لا توجد مخازن، أضفها من لوحة الإدارة.</span>
+            {% endfor %}
+            <div class="wh-hint" id="wh-hint" hidden>اختر الفرع أولاً لتظهر مخازنو.</div>
+          </div>
+          {{ form.warehouses.errors }}
+        </div>
+      </div>
+      <p class="muted note-line">الموظف يشوف ويشتغل على مخازنو فقط. المدير يشوف كل الفروع والمخازن.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h2 class="block-title">كلمة السر</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.password1.id_for_label }}">{% if user_obj %}كلمة سر جديدة (اتركها فاضية لو ما عايز تغيّرها){% else %}كلمة السر{% endif %}</label>
+          {{ form.password1 }}{{ form.password1.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.password2.id_for_label }}">تأكيد كلمة السر</label>
+          {{ form.password2 }}{{ form.password2.errors }}
+        </div>
+      </div>
+      <p class="muted note-line">كلمة السر لازم تكون 8 خانات على الأقل، وما تكون أرقام فقط ولا من الكلمات الشائعة.</p>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">حفظ</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'accounts/js/user_form.js' %}"></script>
+{% endblock %}

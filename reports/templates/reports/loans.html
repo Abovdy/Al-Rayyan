@@ -1,0 +1,34 @@
+{% extends "reports/base.html" %}
+{% block report %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>التحويل</th><th>الحالة</th><th>أعطى (المخزن المرسِل)</th>
+          <th>استلف (المخزن المستلِم)</th><th>التاريخ</th><th>المدة (يوم)</th><th>البضاعة</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a class="link" href="{{ r.url }}">{{ r.reference }}</a></td>
+          <td>{{ r.status }}</td>
+          <td>{{ r.from }}</td>
+          <td>{{ r.to }}</td>
+          <td>{{ r.date|date:"Y-m-d" }}</td>
+          <td class="num">{{ r.days }}</td>
+          <td class="wrap-cell">{{ r.items }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty">لا توجد بضاعة مستلفة غير مرجعة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="rp-note">
+  لما البضاعة ترجع: افتح التحويل (من رقمو في الجدول) واضغط «إنشاء تحويل إرجاع» ثم «تم إرجاع الاستلاف»، ويختفي من التقرير.
+</p>
+{% endblock %}

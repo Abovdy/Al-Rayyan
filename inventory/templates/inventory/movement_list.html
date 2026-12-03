@@ -1,0 +1,100 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}سجل الحركات{% endblock %}
+{% block page_title %}سجل حركات المخزون{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'inventory/css/inventory.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>سجل حركات المخزون</h1>
+  <a class="btn btn-ghost" href="{% url 'inventory:stock_list' %}">الأرصدة</a>
+</div>
+
+{% if product %}
+<div class="alert alert-info">
+  <span>حركات المنتج: <strong>{{ product.name }}</strong> ({{ product.code }})</span>
+  <a class="link" href="?{{ clear_product_query }}">عرض كل المنتجات</a>
+</div>
+{% endif %}
+
+<form method="get" class="card filters">
+  {% if f_pid %}<input type="hidden" name="product" value="{{ f_pid }}">{% endif %}
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (منتج أو مرجع)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}" placeholder="مثال: SI-12 أو لوح">
+    </div>
+    <div class="field">
+      <label for="f-wh">المخزن</label>
+      <select class="input" id="f-wh" name="warehouse">
+        <option value="">كل المخازن</option>
+        {% for w in warehouses %}
+        <option value="{{ w.pk }}" {% if f_wid == w.pk|stringformat:"s" %}selected{% endif %}>{{ w }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-type">النوع</label>
+      <select class="input" id="f-type" name="type">
+        <option value="">الكل</option>
+        {% for value, label in types %}
+        <option value="{{ value }}" {% if f_type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-from">من تاريخ</label>
+      <input class="input" id="f-from" type="date" name="from" value="{{ f_from }}">
+    </div>
+    <div class="field">
+      <label for="f-to">إلى تاريخ</label>
+      <input class="input" id="f-to" type="date" name="to" value="{{ f_to }}">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'inventory:movement_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>التاريخ</th><th>المنتج</th><th>المخزن</th><th>النوع</th>
+          <th>الكمية</th><th>المرجع</th><th>ملاحظة</th><th>بواسطة</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.m.date|date:"Y-m-d H:i" }}</td>
+          <td>{{ r.m.product.name }} <span class="muted">({{ r.m.product.code }})</span></td>
+          <td>{{ r.m.warehouse }}</td>
+          <td>{{ r.m.get_movement_type_display }}</td>
+          <td class="num {% if r.negative %}neg{% else %}pos{% endif %}">{{ r.qty }}</td>
+          <td>{{ r.m.reference|default:"-" }}</td>
+          <td>{{ r.m.note|default:"-" }}</td>
+          <td>{% if r.m.created_by %}{{ r.m.created_by.get_full_name|default:r.m.created_by.get_username }}{% else %}-{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">لا توجد حركات مطابقة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

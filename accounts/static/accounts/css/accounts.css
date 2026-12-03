@@ -1,0 +1,18 @@
+.block-title { font-size: 1.05rem; margin-bottom: .9rem; }
+.note-line { margin: .8rem 0 0; font-size: .9rem; }
+.small { font-size: .8rem; }
+.wrap-cell { white-space: normal; min-width: 220px; }
+
+.wh-box {
+  display: grid;
+  gap: .45rem;
+  padding: .7rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  max-height: 240px;
+  overflow: auto;
+}
+.wh-item { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.wh-item input { width: 18px; height: 18px; accent-color: var(--accent); }
+.wh-hint { color: var(--muted); font-size: .9rem; }

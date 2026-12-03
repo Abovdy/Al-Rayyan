@@ -1,0 +1,15 @@
+.branch-card { margin-bottom: 1rem; }
+.branch-card.is-dim { opacity: .78; }
+.branch-head {
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  justify-content: space-between; gap: .8rem; margin-bottom: .9rem;
+}
+.branch-name { font-size: 1.15rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.note-line { margin: .8rem 0 0; font-size: .9rem; }
+
+.static-value {
+  padding: .6rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}

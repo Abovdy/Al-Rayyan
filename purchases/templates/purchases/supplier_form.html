@@ -1,0 +1,41 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if supplier %}تعديل مورد{% else %}مورد جديد{% endif %}{% endblock %}
+{% block page_title %}{% if supplier %}تعديل مورد{% else %}مورد جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'purchases/css/purchases.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if supplier %}تعديل المورد: {{ supplier.name }}{% else %}مورد جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% url 'purchases:supplier_list' %}">رجوع</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.name.id_for_label }}">اسم المورد</label>
+        {{ form.name }}{{ form.name.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.phone.id_for_label }}">الهاتف</label>
+        {{ form.phone }}{{ form.phone.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.address.id_for_label }}">العنوان</label>
+        {{ form.address }}{{ form.address.errors }}
+      </div>
+      <div class="field">
+        <label class="check-inline">{{ form.is_active }} مورد نشط</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">حفظ</button>
+  </div>
+</form>
+{% endblock %}

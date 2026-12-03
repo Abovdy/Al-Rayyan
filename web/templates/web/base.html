@@ -1,0 +1,126 @@
+{% load static %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}الرئيسية{% endblock %} | {{ company.name|default:"AL Rayyan Solari" }}</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'web/css/base.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% include "web/_icons.html" %}
+{% with ns=request.resolver_match.namespace name=request.resolver_match.url_name %}
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo"><svg class="ico"><use href="#i-sun"/></svg></span>
+      <span>{{ company.name|default:"AL Rayyan Solari" }}</span>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item {% if ns == 'web' and name == 'dashboard' %}active{% endif %}"
+         href="{% url 'web:dashboard' %}">
+        <svg class="ico"><use href="#i-home"/></svg>الرئيسية
+      </a>
+
+      <div class="nav-title">المبيعات</div>
+      <a class="nav-item {% if ns == 'sales' and 'invoice' in name %}active{% endif %}"
+         href="{% url 'sales:invoice_list' %}"><svg class="ico"><use href="#i-doc"/></svg>فواتير البيع</a>
+      <a class="nav-item {% if ns == 'sales' and 'quotation' in name %}active{% endif %}"
+         href="{% url 'sales:quotation_list' %}"><svg class="ico"><use href="#i-quote"/></svg>عروض الأسعار</a>
+      <a class="nav-item {% if ns == 'sales' and 'return' in name %}active{% endif %}"
+         href="{% url 'sales:return_list' %}"><svg class="ico"><use href="#i-undo"/></svg>المرتجعات</a>
+      <a class="nav-item {% if ns == 'sales' and 'customer' in name %}active{% endif %}"
+         href="{% url 'sales:customer_list' %}"><svg class="ico"><use href="#i-users"/></svg>العملاء</a>
+
+      <div class="nav-title">المخزون</div>
+      <a class="nav-item {% if ns == 'catalog' and 'product' in name %}active{% endif %}"
+         href="{% url 'catalog:product_list' %}"><svg class="ico"><use href="#i-box"/></svg>المنتجات</a>
+      <a class="nav-item {% if ns == 'inventory' and name == 'stock_list' %}active{% endif %}"
+         href="{% url 'inventory:stock_list' %}"><svg class="ico"><use href="#i-box"/></svg>الأرصدة</a>
+      <a class="nav-item {% if ns == 'inventory' and name == 'movement_list' %}active{% endif %}"
+         href="{% url 'inventory:movement_list' %}"><svg class="ico"><use href="#i-doc"/></svg>سجل الحركات</a>
+      <a class="nav-item {% if ns == 'inventory' and 'transfer' in name %}active{% endif %}"
+         href="{% url 'inventory:transfer_list' %}"><svg class="ico"><use href="#i-truck"/></svg>التحويلات</a>
+
+      <div class="nav-title">المالية</div>
+      <a class="nav-item {% if ns == 'finance' %}active{% endif %}"
+         href="{% url 'finance:expense_list' %}"><svg class="ico"><use href="#i-wallet"/></svg>المنصرفات</a>
+
+      {% if user.is_superuser %}
+      <div class="nav-title">المشتريات</div>
+      <a class="nav-item {% if ns == 'purchases' and 'purchase' in name %}active{% endif %}"
+         href="{% url 'purchases:purchase_list' %}"><svg class="ico"><use href="#i-cart"/></svg>فواتير الشراء</a>
+      <a class="nav-item {% if ns == 'purchases' and 'supplier' in name %}active{% endif %}"
+         href="{% url 'purchases:supplier_list' %}"><svg class="ico"><use href="#i-users"/></svg>الموردين</a>
+
+      <div class="nav-title">الإدارة</div>
+      <a class="nav-item {% if ns == 'core' and name == 'exchange_rate' %}active{% endif %}"
+         href="{% url 'core:exchange_rate' %}"><svg class="ico"><use href="#i-dollar"/></svg>سعر الصرف</a>
+      <a class="nav-item {% if ns == 'catalog' and 'category' in name %}active{% endif %}"
+         href="{% url 'catalog:category_list' %}"><svg class="ico"><use href="#i-quote"/></svg>تصنيفات المنتجات</a>
+      <a class="nav-item {% if ns == 'core' and name != 'exchange_rate' %}active{% endif %}"
+         href="{% url 'core:branch_list' %}"><svg class="ico"><use href="#i-building"/></svg>الفروع والمخازن</a>
+      <a class="nav-item {% if ns == 'accounts' %}active{% endif %}"
+         href="{% url 'accounts:user_list' %}"><svg class="ico"><use href="#i-users"/></svg>المستخدمين</a>
+      <a class="nav-item {% if ns == 'web' and name == 'company_settings' %}active{% endif %}"
+         href="{% url 'web:company_settings' %}"><svg class="ico"><use href="#i-building"/></svg>إعدادات المنشأة</a>
+      <a class="nav-item {% if ns == 'reports' %}active{% endif %}"
+         href="{% url 'reports:index' %}"><svg class="ico"><use href="#i-chart"/></svg>التقارير</a>
+      <a class="nav-item" href="{% url 'admin:index' %}"><svg class="ico"><use href="#i-shield"/></svg>لوحة الإدارة</a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="who">
+        <strong>{{ user.get_full_name|default:user.get_username }}</strong>
+        <small>
+          {% if user.is_superuser %}مدير النظام{% else %}موظف{% endif %} ·
+          <a href="{% url 'web:change_password' %}" style="color: var(--accent);">تغيير كلمة السر</a>
+        </small>
+      </div>
+      <form method="post" action="{% url 'web:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="icon-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+          <svg class="ico"><use href="#i-logout"/></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة">
+        <svg class="ico"><use href="#i-menu"/></svg>
+      </button>
+      <h2>{% block page_title %}الرئيسية{% endblock %}</h2>
+      <button type="button" class="icon-btn theme-btn" id="themeBtn" title="الوضع الليلي" aria-label="الوضع الليلي">
+        <svg class="ico t-moon"><use href="#i-moon"/></svg>
+        <svg class="ico t-sun"><use href="#i-sun"/></svg>
+      </button>
+    </header>
+
+    <main class="content">
+      {% include "web/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+</div>
+{% endwith %}
+<script src="{% static 'web/js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

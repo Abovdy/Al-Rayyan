@@ -1,0 +1,65 @@
+{% extends "reports/base.html" %}
+{% block report %}
+{% include "reports/_period.html" %}
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الفرع</th>
+          <th>عدد الفواتير</th>
+          <th>المبيعات $</th>
+          <th>المبيعات بالجنيه</th>
+          <th>المرتجعات $</th>
+          <th>المرتجعات بالجنيه</th>
+          <th>صافي المبيعات $</th>
+          <th>صافي المبيعات بالجنيه</th>
+          <th>تكلفة البضاعة المباعة $</th>
+          <th>مجمل الربح $</th>
+          <th>المنصرفات $</th>
+          <th>صافي الربح $</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.branch }}</td>
+          <td class="num">{{ r.invoices }}</td>
+          <td class="num">{{ r.sales_usd }}</td>
+          <td class="num">{{ r.sales_sdg }}</td>
+          <td class="num">{{ r.returns_usd }}</td>
+          <td class="num">{{ r.returns_sdg }}</td>
+          <td class="num">{{ r.net_usd }}</td>
+          <td class="num">{{ r.net_sdg }}</td>
+          <td class="num">{{ r.cogs }}</td>
+          <td class="num">{{ r.gross }}</td>
+          <td class="num">{{ r.exp }}</td>
+          <td class="num {% if r.loss %}neg{% endif %}">{{ r.net_profit }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="total-row">
+          <td>{{ total.branch }}</td>
+          <td class="num">{{ total.invoices }}</td>
+          <td class="num">{{ total.sales_usd }}</td>
+          <td class="num">{{ total.sales_sdg }}</td>
+          <td class="num">{{ total.returns_usd }}</td>
+          <td class="num">{{ total.returns_sdg }}</td>
+          <td class="num">{{ total.net_usd }}</td>
+          <td class="num">{{ total.net_sdg }}</td>
+          <td class="num">{{ total.cogs }}</td>
+          <td class="num">{{ total.gross }}</td>
+          <td class="num">{{ total.exp }}</td>
+          <td class="num {% if total.loss %}neg{% endif %}">{{ total.net_profit }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="rp-note">
+  مبالغ الجنيه محسوبة بسعر الصرف المثبت في كل فاتورة. الأرباح بالدولار لأن التكلفة بالدولار.
+  مجمل الربح = صافي المبيعات − تكلفة البضاعة المباعة، وصافي الربح = مجمل الربح − المنصرفات.
+  الفترة تعتمد على تاريخ الفاتورة (أو المرتجع أو المنصرف).
+</p>
+{% endblock %}

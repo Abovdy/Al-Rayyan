@@ -1,0 +1,37 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if warehouse %}تعديل مخزن{% else %}مخزن جديد{% endif %}{% endblock %}
+{% block page_title %}{% if warehouse %}تعديل مخزن{% else %}مخزن جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/branches.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if warehouse %}تعديل المخزن: {{ warehouse.name }}{% else %}مخزن جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% url 'core:branch_list' %}">رجوع</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label>الفرع</label>
+        <div class="static-value">{{ branch.name }}</div>
+      </div>
+      <div class="field">
+        <label for="{{ form.name.id_for_label }}">اسم المخزن</label>
+        {{ form.name }}{{ form.name.errors }}
+      </div>
+    </div>
+  </div>
+  <p class="muted note-line">
+    {% if warehouse %}المخزن ما بينتقل لفرع تاني عشان ما تتلخبط الصلاحيات والسجلات.{% else %}بعد الإضافة اربط المخزن بالموظفين من شاشة المستخدمين.{% endif %}
+  </p>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">حفظ</button>
+  </div>
+</form>
+{% endblock %}

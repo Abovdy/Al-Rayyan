@@ -1,0 +1,35 @@
+{% extends "web/base_guest.html" %}
+{% load static %}
+{% block title %}تسجيل الدخول | {{ company.name|default:"AL Rayyan Solari" }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'web/css/login.css' %}">{% endblock %}
+
+{% block content %}
+<div class="login-card">
+  <div class="login-logo"><svg class="ico"><use href="#i-sun"/></svg></div>
+  <h1>{{ company.name|default:"AL Rayyan Solari" }}</h1>
+  <p class="sub muted">سجّل دخولك للمتابعة</p>
+
+  {% include "web/_messages.html" %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}
+    <div class="messages"><div class="alert alert-error">{{ error }}</div></div>
+    {% endfor %}
+
+    <div class="field">
+      <label for="id_username">اسم المستخدم</label>
+      <input class="input" type="text" name="username" id="id_username"
+             autofocus autocomplete="username" required
+             value="{{ form.username.value|default:'' }}">
+    </div>
+    <div class="field">
+      <label for="id_password">كلمة السر</label>
+      <input class="input" type="password" name="password" id="id_password"
+             autocomplete="current-password" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary">دخول</button>
+  </form>
+</div>
+{% endblock %}

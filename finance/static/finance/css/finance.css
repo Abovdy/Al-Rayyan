@@ -1,0 +1,24 @@
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .grid-3 { grid-template-columns: 1fr; } }
+
+.sum-cards { margin-bottom: 1rem; }
+.sum-card .card-body { padding: 1rem 1.2rem; }
+.sum-label { color: var(--muted); font-size: .9rem; }
+.sum-value { font-size: 1.6rem; font-weight: 800; direction: ltr; text-align: start; margin-top: .15rem; }
+.sum-note { margin: .8rem 0 0; font-size: .9rem; }
+
+.static-value {
+  padding: .6rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.expense-preview {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem;
+  padding: .8rem 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.note-line { margin: .8rem 0 0; font-size: .9rem; }

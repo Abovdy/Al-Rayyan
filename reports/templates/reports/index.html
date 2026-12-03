@@ -1,0 +1,21 @@
+{% extends "reports/base.html" %}
+{% block report %}
+<div class="rp-cards">
+  <a class="card rp-card" href="{% url 'reports:sales_profit' %}">
+    <strong>المبيعات والأرباح</strong>
+    <span class="muted">مبيعات كل فرع، المرتجعات، تكلفة البضاعة، المنصرفات، وصافي الربح لأي فترة.</span>
+  </a>
+  <a class="card rp-card" href="{% url 'reports:stock' %}">
+    <strong>أرصدة المخازن</strong>
+    <span class="muted">كمية وقيمة كل منتج في كل مخزن، والبضاعة اللي في الطريق.</span>
+  </a>
+  <a class="card rp-card" href="{% url 'reports:expenses' %}">
+    <strong>المنصرفات</strong>
+    <span class="muted">المنصرفات حسب الفرع والتصنيف لأي فترة.</span>
+  </a>
+  <a class="card rp-card" href="{% url 'reports:loans' %}">
+    <strong>البضاعة المستلفة</strong>
+    <span class="muted">التحويلات المعلّمة استلاف ولم يتم إرجاعها بعد.</span>
+  </a>
+</div>
+{% endblock %}

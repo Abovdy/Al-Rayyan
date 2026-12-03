@@ -1,0 +1,74 @@
+/* ---------- القائمة ---------- */
+.filter-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: .8rem;
+  align-items: end;
+}
+.filter-grid .field { margin: 0; }
+.filter-actions { display: flex; gap: .5rem; }
+@media (max-width: 900px) { .filter-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .filter-grid { grid-template-columns: 1fr; } }
+
+.filters { margin-bottom: 1rem; }
+.link { color: var(--info); font-weight: 600; }
+.link:hover { text-decoration: underline; }
+.row-actions { display: flex; gap: .4rem; justify-content: flex-end; white-space: nowrap; }
+.empty { text-align: center; color: var(--muted); padding: 2rem; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+
+/* ---------- النموذج ---------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.form-grid .field { margin: 0; }
+
+.errorlist { list-style: none; margin: .25rem 0 0; padding: 0; color: var(--danger); font-size: .85rem; }
+
+.items-card { margin-top: 1rem; }
+.items-table .product-select { min-width: 220px; }
+.items-table .qty { width: 100px; }
+.items-table .price { width: 110px; }
+.items-table td { vertical-align: top; }
+.item-row.is-removed { display: none; }
+.del-flag { display: none; }
+
+.stock-hint { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+.stock-hint.low { color: var(--danger); font-weight: 600; }
+
+.items-foot {
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.2rem; border-top: 1px solid var(--line);
+}
+
+.totals { display: grid; gap: .35rem; min-width: 260px; }
+.totals > div { display: flex; justify-content: space-between; gap: 2rem; }
+.totals .grand {
+  border-top: 1px solid var(--line); padding-top: .4rem;
+  font-size: 1.15rem; font-weight: 700;
+}
+.totals .grand strong { color: var(--brand); }
+
+.note-line { margin: .8rem 0 0; font-size: .9rem; }
+.form-actions { display: flex; gap: .6rem; justify-content: flex-end; margin-top: 1rem; }
+
+/* ---------- التفاصيل ---------- */
+.page-head h1 .badge { margin-inline-start: .5rem; vertical-align: middle; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.actions form { margin: 0; }
+
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.info-grid > div { display: grid; gap: .1rem; }
+.card + .card { margin-top: 1rem; }
+.page-head + .alert { margin-bottom: 1rem; }
+.alert + .alert { margin-top: .6rem; }
+.alert + .card { margin-top: 1rem; }
+/* ---------- المرتجعات ---------- */
+.return-fields { border-top: 1px solid var(--line); }
+.return-table td { vertical-align: middle; }
+.qty-cell { display: flex; gap: .4rem; align-items: center; }
+.return-table .ret-qty { width: 110px; }
+.return-table .ret-qty.over { border-color: var(--danger); background: var(--danger-bg); }

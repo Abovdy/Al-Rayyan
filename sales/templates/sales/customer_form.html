@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if customer %}تعديل عميل{% else %}عميل جديد{% endif %}{% endblock %}
+{% block page_title %}{% if customer %}تعديل عميل{% else %}عميل جديد{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sales/css/sales.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{% if customer %}تعديل العميل: {{ customer.name }}{% else %}عميل جديد{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% url 'sales:customer_list' %}">رجوع</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card">
+    <div class="card-body form-grid">
+      <div class="field">
+        <label for="{{ form.name.id_for_label }}">اسم العميل</label>
+        {{ form.name }}{{ form.name.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.phone.id_for_label }}">الهاتف</label>
+        {{ form.phone }}{{ form.phone.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.address.id_for_label }}">العنوان</label>
+        {{ form.address }}{{ form.address.errors }}
+      </div>
+      {% if form.is_active %}
+      <div class="field">
+        <label class="check-inline">{{ form.is_active }} عميل نشط</label>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">حفظ</button>
+  </div>
+</form>
+{% endblock %}

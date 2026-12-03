@@ -1,0 +1,14 @@
+.block-title { font-size: 1.05rem; margin-bottom: .9rem; }
+
+.price-preview {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem;
+  margin-top: .6rem; padding: .8rem 1rem;
+  border: 1px dashed var(--line); border-radius: 10px; background: var(--surface-2);
+}
+.note-line { margin: .8rem 0 0; font-size: .9rem; }
+
+.btn-del { color: var(--danger); }
+.btn-del[disabled] { color: var(--muted); }
+
+.cat-add { display: flex; gap: .8rem; align-items: flex-end; }
+.cat-add .field { flex: 1; margin: 0; }

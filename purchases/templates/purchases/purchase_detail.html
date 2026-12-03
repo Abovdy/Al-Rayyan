@@ -1,0 +1,90 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{{ p.reference }}{% endblock %}
+{% block page_title %}{{ p.reference }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'purchases/css/purchases.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    فاتورة شراء {{ p.reference }}
+    <span class="badge {% if p.status == 'confirmed' %}badge-ok{% elif p.status == 'cancelled' %}badge-danger{% else %}badge-draft{% endif %}">
+      {{ p.get_status_display }}
+    </span>
+  </h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'purchases:purchase_list' %}">القائمة</a>
+    {% if is_draft %}
+    <a class="btn btn-ghost" href="{% url 'purchases:purchase_edit' p.pk %}">تعديل</a>
+    <form method="post" action="{% url 'purchases:purchase_cancel' p.pk %}" onsubmit="return confirm('إلغاء هذه المسودة؟');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">إلغاء</button>
+    </form>
+    <form method="post" action="{% url 'purchases:purchase_confirm' p.pk %}" onsubmit="return confirm('اعتماد الفاتورة؟ ستدخل البضاعة المخزن، وتتثبت التكلفة وسعر الصرف، ويتحدث سعر تكلفة المنتجات.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">اعتماد</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if is_draft %}
+<div class="alert alert-info"><span>مسودة: لم تدخل البضاعة المخزن بعد، وتدخل عند الاعتماد. القيم بالدولار هنا تقديرية.</span></div>
+{% elif is_confirmed %}
+<div class="alert alert-success"><span>تم الاعتماد، ودخلت البضاعة مخزن {{ p.warehouse.name }}.</span></div>
+{% elif p.status == 'cancelled' %}
+<div class="alert alert-error"><span>هذه الفاتورة ملغاة.</span></div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body info-grid">
+    <div><span class="muted">المورد</span><strong>{{ p.supplier.name }}</strong></div>
+    <div><span class="muted">المخزن المستلم</span><strong>{{ p.warehouse.branch.name }} - {{ p.warehouse.name }}</strong></div>
+    <div><span class="muted">التاريخ</span><strong>{{ p.date|date:"Y-m-d" }}</strong></div>
+    <div><span class="muted">رقم فاتورة المورد</span><strong>{{ p.supplier_invoice_no|default:"-" }}</strong></div>
+    <div><span class="muted">العملة</span><strong>{{ p.get_currency_display }}</strong></div>
+    <div>
+      <span class="muted">سعر الصرف</span>
+      <strong class="num">{{ rate }}</strong>
+      {% if not rate_final %}<span class="muted small">(الحالي، يتثبت عند الاعتماد)</span>{% endif %}
+    </div>
+    <div><span class="muted">أنشأها</span><strong>{{ p.created_by.get_full_name|default:p.created_by.get_username }}</strong></div>
+    {% if p.confirmed_at %}<div><span class="muted">اعتمدها</span><strong>{{ p.confirmed_by.get_full_name|default:p.confirmed_by.get_username }} · {{ p.confirmed_at|date:"Y-m-d H:i" }}</strong></div>{% endif %}
+    {% if p.note %}<div><span class="muted">ملاحظة</span><strong>{{ p.note }}</strong></div>{% endif %}
+  </div>
+</div>
+
+<div class="card items-card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th>المنتج</th><th>الكمية</th>
+          <th>سعر الوحدة ({{ p.currency }})</th><th>الإجمالي ({{ p.currency }})</th>
+          <th>تكلفة الوحدة $</th><th>الإجمالي $</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.n }}</td>
+          <td>{{ r.name }} <span class="muted">({{ r.code }})</span></td>
+          <td class="num">{{ r.qty }} <span class="muted">{{ r.unit }}</span></td>
+          <td class="num">{{ r.price }}</td>
+          <td class="num">{{ r.line }}</td>
+          <td class="num">{{ r.unit_usd }}</td>
+          <td class="num">{{ r.line_usd }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="items-foot">
+    <span></span>
+    <div class="totals">
+      <div><span class="muted">الإجمالي ({{ p.currency }})</span><strong class="num">{{ total }}</strong></div>
+      <div class="grand"><span>الإجمالي بالدولار{% if is_draft %} (تقديري){% endif %}</span><strong class="num">{{ total_usd }}</strong></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

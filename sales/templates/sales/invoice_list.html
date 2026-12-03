@@ -1,0 +1,90 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}فواتير البيع{% endblock %}
+{% block page_title %}فواتير البيع{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sales/css/sales.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>فواتير البيع</h1>
+  <a class="btn btn-primary" href="{% url 'sales:invoice_new' %}">+ فاتورة بيع جديدة</a>
+</div>
+
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="f-q">بحث (اسم العميل أو رقم الفاتورة)</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ f_q }}" placeholder="مثال: SI-12">
+    </div>
+    <div class="field">
+      <label for="f-status">الحالة</label>
+      <select class="input" id="f-status" name="status">
+        <option value="">الكل</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if value == f_status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-from">من تاريخ</label>
+      <input class="input" id="f-from" type="date" name="from" value="{{ f_from }}">
+    </div>
+    <div class="field">
+      <label for="f-to">إلى تاريخ</label>
+      <input class="input" id="f-to" type="date" name="to" value="{{ f_to }}">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">بحث</button>
+      <a class="btn btn-ghost" href="{% url 'sales:invoice_list' %}">إعادة ضبط</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الرقم</th><th>التاريخ</th><th>العميل</th><th>المخزن</th>
+          <th>الإجمالي $</th><th>الإجمالي بالجنيه</th><th>الحالة</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a class="link" href="{% url 'sales:invoice_detail' r.inv.pk %}">{{ r.inv.reference }}</a></td>
+          <td>{{ r.inv.date|date:"Y-m-d" }}</td>
+          <td>{% if r.inv.customer %}{{ r.inv.customer.name }}{% else %}<span class="muted">عميل نقدي</span>{% endif %}</td>
+          <td>{{ r.inv.warehouse.name }}</td>
+          <td class="num">{{ r.usd }}</td>
+          <td class="num">{{ r.sdg }}</td>
+          <td>
+            <span class="badge {% if r.inv.status == 'confirmed' %}badge-ok{% elif r.inv.status == 'cancelled' %}badge-danger{% else %}badge-draft{% endif %}">
+              {{ r.inv.get_status_display }}
+            </span>
+          </td>
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'sales:invoice_detail' r.inv.pk %}">عرض</a>
+            <a class="btn btn-ghost btn-sm" href="{% url 'sales:invoice_pdf' r.inv.pk %}" target="_blank">PDF</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty">لا توجد فواتير مطابقة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+  {% endif %}
+  <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="btn btn-ghost btn-sm" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

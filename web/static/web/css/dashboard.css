@@ -1,0 +1,32 @@
+.hero {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  align-items: center; gap: 1rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--sidebar-bg), var(--sidebar-hover));
+  color: #fff;
+  margin-bottom: 1.2rem;
+}
+.hero-hello { font-size: 1.35rem; font-weight: 700; }
+.hero-scope { color: #b8c9da; margin-top: .2rem; }
+
+.hero-rate { text-align: end; }
+.hero-label { display: block; color: #b8c9da; font-size: .85rem; }
+.rate-value {
+  display: block; direction: ltr;
+  font-size: 2.2rem; font-weight: 800; color: var(--accent); line-height: 1.2;
+}
+.hero-link {
+  display: inline-block; margin-top: .5rem;
+  font-size: .85rem; color: var(--accent); font-weight: 600;
+}
+.hero-link:hover { text-decoration: underline; }
+
+.stat .card-body { padding: 1rem 1.2rem; }
+.stat-label { color: var(--muted); font-size: .9rem; }
+.stat-value { font-size: 1.7rem; font-weight: 800; direction: ltr; text-align: start; margin-top: .15rem; }
+
+.notice { margin-top: 1.2rem; }
+
+.section-title { font-size: 1.1rem; margin: 1.6rem 0 .8rem; }
+.quick { display: flex; flex-wrap: wrap; gap: .6rem; }

@@ -1,0 +1,42 @@
+/* ---------- الأرصدة ---------- */
+.inv-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.sum-label { color: var(--muted); font-size: .9rem; }
+.sum-value { font-size: 1.6rem; font-weight: 800; direction: ltr; text-align: start; margin-top: .15rem; }
+
+.neg { color: var(--danger); font-weight: 700; }
+.pos { color: var(--ok); font-weight: 700; }
+.wrap-cell { white-space: normal; min-width: 220px; }
+
+.check-inline { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.check { width: 18px; height: 18px; accent-color: var(--accent); }
+.filter-grid .check-inline { padding-bottom: .55rem; }
+
+/* ---------- نموذج التحويل ---------- */
+.items-card { margin-top: 1rem; }
+.items-table .product-select { min-width: 240px; }
+.items-table .qty { width: 120px; }
+.items-table td { vertical-align: top; }
+.item-row.is-removed { display: none; }
+.del-flag { display: none; }
+
+.stock-hint { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+.stock-hint.low { color: var(--danger); font-weight: 600; }
+
+.items-foot {
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.2rem; border-top: 1px solid var(--line);
+}
+.totals { display: grid; gap: .35rem; min-width: 240px; }
+.totals > div { display: flex; justify-content: space-between; gap: 2rem; }
+.totals .grand {
+  border-top: 1px solid var(--line); padding-top: .4rem;
+  font-size: 1.15rem; font-weight: 700;
+}
+.totals .grand strong { color: var(--brand); }
+.note-line { margin: .8rem 0 0; font-size: .9rem; }

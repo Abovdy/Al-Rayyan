@@ -1,0 +1,79 @@
+{% extends "reports/base.html" %}
+{% block report %}
+<form method="get" class="card filters">
+  <div class="card-body filter-grid">
+    <div class="field">
+      <label for="s-wh">المخزن</label>
+      <select class="input" id="s-wh" name="warehouse">
+        <option value="">كل المخازن</option>
+        {% for w in warehouses %}
+        <option value="{{ w.pk }}" {% if w.pk == selected %}selected{% endif %}>{{ w }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">عرض التقرير</button>
+    </div>
+  </div>
+</form>
+
+{% for g in groups %}
+<h2 class="rp-title">{{ g.title }}</h2>
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>الكود</th><th>المنتج</th><th>الرصيد</th><th>التكلفة $</th><th>القيمة $</th></tr>
+      </thead>
+      <tbody>
+        {% for r in g.rows %}
+        <tr>
+          <td>{{ r.code }}</td>
+          <td>{{ r.name }}</td>
+          <td class="num {% if r.negative %}neg{% endif %}">{{ r.qty }}</td>
+          <td class="num">{{ r.cost }}</td>
+          <td class="num">{{ r.value }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="total-row">
+          <td colspan="4">إجمالي قيمة المخزن</td>
+          <td class="num">{{ g.total }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% empty %}
+<div class="card"><div class="card-body empty">لا توجد أرصدة.</div></div>
+{% endfor %}
+
+{% if groups %}
+<p class="rp-grand">إجمالي قيمة المخزون: <span class="num">{{ grand_total }}</span> $</p>
+{% endif %}
+
+<h2 class="rp-title">بضاعة في الطريق (تحويلات مرسلة ولم تُستلم)</h2>
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>التحويل</th><th>المنتج</th><th>الكمية</th><th>من</th><th>إلى</th></tr>
+      </thead>
+      <tbody>
+        {% for t in transit %}
+        <tr>
+          <td>{{ t.reference }}</td>
+          <td>{{ t.product }}</td>
+          <td class="num">{{ t.qty }}</td>
+          <td>{{ t.from }}</td>
+          <td>{{ t.to }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">لا توجد بضاعة في الطريق.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="rp-note">القيمة = الرصيد × التكلفة الحالية للمنتج بالدولار. الأرصدة بالسالب تظهر باللون الأحمر.</p>
+{% endblock %}

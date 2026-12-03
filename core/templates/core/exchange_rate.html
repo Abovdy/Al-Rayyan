@@ -1,0 +1,91 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}سعر الصرف{% endblock %}
+{% block page_title %}سعر الصرف{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/core.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>سعر الصرف (دولار ← جنيه)</h1>
+</div>
+
+<div class="rate-grid">
+  <div class="card">
+    <div class="card-body">
+      <div class="muted">السعر الحالي</div>
+      {% if current %}
+      <div class="rate-now">{{ current.rate|floatformat:"2u" }}</div>
+      <div class="muted">
+        جنيه لكل دولار · منذ {{ current.effective_from|date:"Y-m-d H:i" }}
+        {% if current.created_by %}· بواسطة {{ current.created_by.get_full_name|default:current.created_by.get_username }}{% endif %}
+      </div>
+      {% else %}
+      <div class="rate-now">-</div>
+      <div class="muted">لا يوجد سعر مسجل بعد. سجّل أول سعر من النموذج.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    <div class="card-body">
+      <h2 class="block-title">تسجيل سعر جديد</h2>
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+      <div class="field">
+        <label for="{{ form.rate.id_for_label }}">سعر الدولار بالجنيه</label>
+        {{ form.rate }}{{ form.rate.errors }}
+        <div class="change-preview" id="change-preview"></div>
+      </div>
+      <div class="field">
+        <label for="{{ form.note.id_for_label }}">ملاحظة</label>
+        {{ form.note }}{{ form.note.errors }}
+      </div>
+      <div class="field">
+        <label class="check-inline">{{ form.confirm_big }} {{ form.confirm_big.label }}</label>
+        {{ form.confirm_big.errors }}
+      </div>
+
+      <button type="submit" class="btn btn-primary"
+              onclick="return confirm('تسجيل سعر الصرف الجديد؟ ستتغير أسعار الجنيه للمنتجات فوراً.');">
+        تسجيل السعر
+      </button>
+      <p class="muted note-line">
+        كل تعديل بيضيف سطراً جديداً في السجل ولا يمسح القديم. الفواتير والعروض والمنصرفات المعتمدة بتحتفظ بالسعر اللي اتثبت وقتها.
+      </p>
+    </div>
+  </form>
+</div>
+
+<h2 class="section-title">سجل الأسعار</h2>
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>السعر</th><th>التغيير</th><th>التاريخ</th><th>بواسطة</th><th>ملاحظة</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="num">
+            {{ r.rate }}
+            {% if r.is_current %}<span class="badge badge-ok">الحالي</span>{% endif %}
+          </td>
+          <td class="num {% if r.up %}up{% elif r.down %}down{% endif %}">{{ r.change }}</td>
+          <td>{{ r.r.effective_from|date:"Y-m-d H:i" }}</td>
+          <td>{% if r.r.created_by %}{{ r.r.created_by.get_full_name|default:r.r.created_by.get_username }}{% else %}-{% endif %}</td>
+          <td>{{ r.r.note|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">لا يوجد سجل بعد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ data|json_script:"rate-data" }}
+<script src="{% static 'core/js/rate_form.js' %}"></script>
+{% endblock %}

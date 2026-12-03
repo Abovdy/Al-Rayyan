@@ -1,0 +1,35 @@
+{% extends "reports/base.html" %}
+{% block report %}
+{% include "reports/_period.html" %}
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>الفرع</th><th>التصنيف</th><th>العدد</th><th>الإجمالي $</th><th>الإجمالي بالجنيه</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.branch }}</td>
+          <td>{{ r.category }}</td>
+          <td class="num">{{ r.count }}</td>
+          <td class="num">{{ r.usd }}</td>
+          <td class="num">{{ r.sdg }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">لا توجد منصرفات في هذه الفترة.</td></tr>
+        {% endfor %}
+        <tr class="total-row">
+          <td colspan="2">الإجمالي</td>
+          <td class="num">{{ total.count }}</td>
+          <td class="num">{{ total.usd }}</td>
+          <td class="num">{{ total.sdg }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="rp-note">المنصرفات الملغاة غير محسوبة. التحويل بين العملات بسعر الصرف المثبت وقت تسجيل كل منصرف.</p>
+{% endblock %}
