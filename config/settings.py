@@ -131,3 +131,5 @@ MAILERS = {
 LOGIN_URL = 'web:login'
 LOGIN_REDIRECT_URL = 'web:dashboard'
 LOGOUT_REDIRECT_URL = 'web:login'
+ALLOWED_HOSTS = ['.onrender.com', '127.0.0.1', 'localhost']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
